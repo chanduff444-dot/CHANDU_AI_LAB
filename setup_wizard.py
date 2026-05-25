@@ -155,6 +155,9 @@ def show_setup_wizard_page(page_header):
             "GITHUB_TOKEN": token_input.strip(),
             "GITHUB_USERNAME": username_input.strip(),
             "OLLAMA_URL": ollama_url_input.strip() or "http://localhost:11434",
+            "CHANDU_SETUP_COMPLETE": "1",
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
         })
         st.success("Saved local setup to `.env`. Restart Streamlit if a page already loaded old values.")
 

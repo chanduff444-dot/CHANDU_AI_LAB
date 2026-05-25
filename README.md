@@ -179,6 +179,26 @@ cd CHANDU_AI_LAB
 pip install -r requirements.txt
 ```
 
+For a new Windows system, run the first-system setup before opening the app:
+
+```bat
+install_chandu.bat
+```
+
+Or run it directly with Python:
+
+```bash
+python install_chandu.py
+```
+
+The setup asks for local machine data and prepares Chandu for fast normal use:
+- GitHub username and token, saved only to `.env`
+- Ollama URL and recommended model pulls
+- local runtime folders under `data/`
+- Chroma collections for memory and uploaded PDFs
+- sentence-transformer and emotion-model cache warmup
+- optional ingestion of PDFs already placed in `datasets/`
+
 If `requirements.txt` is missing, install core packages manually:
 
 ```bash

@@ -35,6 +35,7 @@ from github_tool import show_github_tool_page
 from ai_file_assistant import show_ai_file_assistant_page
 from floating_assistant import inject_floating_assistant
 from neocortex_page import show_neocortex_page
+from preload_chandu import setup_complete, warm_runtime_caches
 from setup_wizard import show_setup_wizard_page
 # ✅ TO THIS
 from style import apply_theme, page_header, stat_card
@@ -199,6 +200,15 @@ if "orchestrator" not in st.session_state:
     st.session_state.orchestrator = MasterOrchestrator()
 
 orchestrator: MasterOrchestrator = st.session_state.orchestrator
+
+
+@st.cache_resource(show_spinner=False)
+def _warm_prepared_system():
+    return warm_runtime_caches()
+
+
+if setup_complete():
+    _warm_prepared_system()
 
 
 # ═════════════════════════════════════════════════════════════
