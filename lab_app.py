@@ -35,6 +35,7 @@ from github_tool import show_github_tool_page
 from ai_file_assistant import show_ai_file_assistant_page
 from floating_assistant import inject_floating_assistant
 from neocortex_page import show_neocortex_page
+from setup_wizard import show_setup_wizard_page
 # ✅ TO THIS
 from style import apply_theme, page_header, stat_card
 # ═════════════════════════════════════════════════════════════
@@ -300,6 +301,7 @@ with st.sidebar:
     "Navigate",
     [
         "🧠 Brain",
+        "SET System Setup",
         "🤖 Builder",
         "📚 Knowledge",
         "🧪 Experiments",
@@ -372,6 +374,9 @@ if page_name == "Brain":
 # ═════════════════════════════════════════════════════════════
 # PAGE: BUILDER
 # ═════════════════════════════════════════════════════════════
+
+elif page_name == "System Setup":
+    show_setup_wizard_page(page_header)
 
 elif page_name == "Builder":
     page_header("🤖", "Builder Mode", "Generate, preview, and download real applications")

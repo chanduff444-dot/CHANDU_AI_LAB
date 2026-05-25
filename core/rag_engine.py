@@ -1,20 +1,22 @@
-# ============================================
-# CHANDU AI LAB - RAG ENGINE (CONTROLLED)
-# Phase 2 Personality-Stable Version
-# ============================================
+try:
+    import chromadb
+except ImportError:
+    chromadb = None
 
-import chromadb
-from sentence_transformers import SentenceTransformer
-from core.router import generate_response, choose_model
-from core.logger import log_interaction
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    SentenceTransformer = None
+
 from core.difficulty_engine import escalate_response
+from core.logger import log_interaction
+from core.router import choose_model, generate_response
 from core.skill_map import update_skill_progress
 
 
-# -------- CONFIG -------- #
-
 CHROMA_PATH = "data/vector_store"
 COLLECTION_NAME = "chandu_docs"
+EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 
 RETRIEVAL_TRIGGERS = [
     "from my notes",
@@ -22,49 +24,58 @@ RETRIEVAL_TRIGGERS = [
     "based on my material",
     "in my notes",
     "from uploaded",
-    "according to my"
+    "according to my",
 ]
 
-# -------- INITIALIZE -------- #
-
-print("🚀 Loading embedding model for RAG...")
-embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
-
-print("🗄 Connecting to persistent Chroma DB...")
-client = chromadb.PersistentClient(path=CHROMA_PATH)
-collection = client.get_collection(name=COLLECTION_NAME)
-
-print("✅ RAG Engine Ready.\n")
+embedding_model = None
+client = None
+collection = None
 
 
-# ============================================
-# RETRIEVAL DECISION
-# ============================================
+def get_embedding_model():
+    global embedding_model
+    if SentenceTransformer is None:
+        raise RuntimeError("sentence-transformers is not installed")
+    if embedding_model is None:
+        print("Loading embedding model for RAG...")
+        embedding_model = SentenceTransformer(EMBEDDING_MODEL_NAME)
+    return embedding_model
+
+
+def get_collection():
+    global client, collection
+    if chromadb is None:
+        raise RuntimeError("chromadb is not installed")
+    if client is None:
+        print("Connecting to persistent Chroma DB...")
+        client = chromadb.PersistentClient(path=CHROMA_PATH)
+    if collection is None:
+        collection = client.get_or_create_collection(name=COLLECTION_NAME)
+    return collection
+
 
 def should_use_retrieval(query: str) -> bool:
     lower_query = query.lower()
     return any(trigger in lower_query for trigger in RETRIEVAL_TRIGGERS)
 
 
-# ============================================
-# RETRIEVE CONTEXT
-# ============================================
-
 def retrieve_context(query: str, top_k=3) -> str:
-    query_embedding = embedding_model.encode(query).tolist()
+    docs_collection = get_collection()
 
-    results = collection.query(
+    if docs_collection.count() == 0:
+        return ""
+
+    model = get_embedding_model()
+    query_embedding = model.encode(query).tolist()
+
+    results = docs_collection.query(
         query_embeddings=[query_embedding],
-        n_results=top_k
+        n_results=top_k,
     )
 
-    documents = results["documents"][0]
+    documents = results.get("documents", [[]])[0]
     return "\n\n".join(documents)
 
-
-# ============================================
-# STRICT SYSTEM INSTRUCTION
-# ============================================
 
 SYSTEM_INSTRUCTION = """
 You are Chandu AI Lab, an analytical and technical AI system.
@@ -79,24 +90,16 @@ Core Behavior Rules:
 """
 
 
-# ============================================
-# MAIN RAG GENERATION FUNCTION
-# ============================================
-
 def rag_generate(query: str) -> str:
-
     retrieval_used = should_use_retrieval(query)
     selected_model = choose_model(query)
 
-    # -----------------------------
-    # Retrieval Path
-    # -----------------------------
     if retrieval_used:
-        print("🔎 Retrieval triggered.")
-
+        print("Retrieval triggered.")
         context = retrieve_context(query)
 
-        enriched_prompt = f"""
+        if context.strip():
+            enriched_prompt = f"""
 {SYSTEM_INSTRUCTION}
 
 Use the following context from my uploaded materials:
@@ -107,15 +110,19 @@ Now answer the user query clearly and structurally:
 
 {query}
 """
+        else:
+            retrieval_used = False
+            enriched_prompt = f"""
+{SYSTEM_INSTRUCTION}
 
-        response = generate_response(enriched_prompt)
+The user asked to use uploaded notes or PDFs, but no documents have been ingested yet.
+Tell them briefly to upload a PDF in the Knowledge page first, then answer what you can from general knowledge.
 
-    # -----------------------------
-    # Direct Generation Path
-    # -----------------------------
+User Query:
+{query}
+"""
     else:
-        print("⚡ No retrieval needed. Direct model response.")
-
+        print("No retrieval needed. Direct model response.")
         enriched_prompt = f"""
 {SYSTEM_INSTRUCTION}
 
@@ -125,26 +132,14 @@ User Query:
 Provide a structured and analytical response.
 """
 
-        response = generate_response(enriched_prompt)
+    response = generate_response(enriched_prompt)
 
-    # -----------------------------
-    # Logging
-    # -----------------------------
     log_interaction(
         query=query,
         response=response,
         model_used=selected_model,
-        retrieval_used=retrieval_used
+        retrieval_used=retrieval_used,
     )
 
-    # -----------------------------
-    # Skill Progress Update
-    # -----------------------------
     update_skill_progress(query)
-
-    # -----------------------------
-    # Difficulty Escalation Layer
-    # -----------------------------
-    final_response = escalate_response(response, query)
-
-    return final_response
+    return escalate_response(response, query)
