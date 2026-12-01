@@ -17,6 +17,7 @@ and memory/data usage across Chandu AI Lab:
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -230,11 +231,16 @@ def log_feature_access(
 # ---------------------------------------------------------------------------
 # Star Schema Data Warehouse Initialization
 # ---------------------------------------------------------------------------
-def _connect(db_path: str = WAREHOUSE_DB) -> sqlite3.Connection:
+@contextmanager
+def _connect(db_path: str = WAREHOUSE_DB):
     ensure_directories()
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def init_warehouse(db_path: str = WAREHOUSE_DB) -> None:

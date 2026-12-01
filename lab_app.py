@@ -40,7 +40,6 @@ from splash import show_splash
 show_splash()
 
 apply_theme()
-apply_theme()
 
 st.markdown("""
 <style>
@@ -51,9 +50,6 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
-
-if "orchestrator" not in st.session_state:
-    st.session_state.orchestrator = MasterOrchestrator()
 
 if "orchestrator" not in st.session_state:
     st.session_state.orchestrator = MasterOrchestrator()

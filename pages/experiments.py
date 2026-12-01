@@ -6,6 +6,7 @@ from chandu_lab.experiment_tracker import (
     list_experiments,
     log_experiment,
 )
+from core.pdf_report import build_experiments_pdf
 
 
 def show_experiments_page(page_header):
@@ -66,9 +67,27 @@ def show_experiments_page(page_header):
     r2.success(f"Lowest Loss: **{lowest_loss['loss']}** - {lowest_loss['name']}")
 
     st.divider()
-    if st.button("Analyze Experiments"):
-        with st.spinner("Analyzing..."):
-            try:
-                st.write(analyze_experiments())
-            except Exception as e:
-                st.error(f"Analysis failed: {e}")
+    exp_col1, exp_col2 = st.columns([1.2, 1.2])
+    analysis_result = st.session_state.get("last_exp_analysis", "")
+    with exp_col1:
+        if st.button("Analyze Experiments", use_container_width=True):
+            with st.spinner("Analyzing..."):
+                try:
+                    analysis_result = analyze_experiments()
+                    st.session_state.last_exp_analysis = analysis_result
+                except Exception as e:
+                    st.error(f"Analysis failed: {e}")
+    with exp_col2:
+        pdf_bytes = build_experiments_pdf(experiments, analysis_text=analysis_result)
+        st.download_button(
+            "Export PDF Report",
+            data=pdf_bytes,
+            file_name="chandu_experiments_report.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+            type="primary",
+        )
+
+    if analysis_result:
+        st.markdown("### AI Experiment Analysis")
+        st.write(analysis_result)

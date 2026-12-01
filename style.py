@@ -309,7 +309,8 @@ def apply_theme():
 
     /* ── Progress Bar ─────────────────────────────────────── */
     .stProgress > div > div {
-        background: linear-gradient(90deg, var(--blue), var(--teal)) !important;
+        background: linear-gradient(90deg, #c9971a, #f3c63f, #fde047) !important;
+        box-shadow: 0 0 10px rgba(243, 198, 63, 0.35) !important;
         border-radius: 99px !important;
     }
 

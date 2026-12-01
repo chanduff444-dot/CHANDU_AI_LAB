@@ -11,6 +11,198 @@ from pathlib import Path
 
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
+
+from core.voice_engine import transcribe_audio_bytes
+
+AUDIO_PRESETS = {
+    "Custom Piper Path": {"engine": "piper", "voice": "", "url": ""},
+    "Piper - English US (Lessac Medium)": {"engine": "piper", "voice": "en_US-lessac-medium.onnx", "url": ""},
+    "Piper - English UK (Alba Medium)": {"engine": "piper", "voice": "en_GB-alba-medium.onnx", "url": ""},
+    "Piper - Hindi (Pratham Medium)": {"engine": "piper", "voice": "hi_IN-pratham-medium.onnx", "url": ""},
+    "Kokoro - English Clear (af_heart)": {"engine": "kokoro", "voice": "af_heart", "url": "http://127.0.0.1:8880/v1/audio/speech"},
+    "Kokoro - English Studio (am_adam)": {"engine": "kokoro", "voice": "am_adam", "url": "http://127.0.0.1:8880/v1/audio/speech"},
+    "Kokoro - Hindi Warm (hf_alpha)": {"engine": "kokoro", "voice": "hf_alpha", "url": "http://127.0.0.1:8880/v1/audio/speech"},
+}
+
+
+def generate_audio_kokoro(narration: str, voice_id: str, api_url: str, concept: str) -> str | None:
+    if not narration.strip():
+        return None
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    audio_path = OUTPUT_DIR / f"{_safe_slug(concept)}-{uuid.uuid4().hex[:6]}-kokoro.wav"
+    resp = requests.post(
+        api_url.strip(),
+        json={"model": "kokoro", "input": narration, "voice": voice_id, "response_format": "wav"},
+        timeout=90,
+    )
+    resp.raise_for_status()
+    audio_path.write_bytes(resp.content)
+    return str(audio_path)
+
+
+def render_explainer_video_studio(concept_title: str, packet: dict) -> None:
+    """Neocortex Phase 3: Offline Animated 16:9 Explainer Video Player + WebM Recorder."""
+    raw_exp = str(packet.get("explanation", "") or "")
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", raw_exp) if s.strip()]
+    if not sentences:
+        sentences = [concept_title]
+
+    scenes = [
+        {"title": concept_title, "body": "Neocortex Visual Explainer • Offline Learning Packet", "tag": "INTRO"},
+        *[
+            {"title": f"Key Point {idx + 1}", "body": sent, "tag": f"SCENE {idx + 1}/{len(sentences)}"}
+            for idx, sent in enumerate(sentences[:6])
+        ],
+        {"title": "Summary", "body": str(packet.get("narration", ""))[:220], "tag": "RECAP"},
+    ]
+    payload = {"concept": concept_title, "scenes": scenes}
+
+    vid_html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8" />
+    <style>
+      * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', 'Segoe UI', sans-serif; }}
+      body {{ background: #0e1420; color: #e8eaed; padding: 10px; }}
+      .bar {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }}
+      .btn {{
+        background: #1c263b; color: #e8eaed; border: 1px solid #2d3c59;
+        border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      }}
+      .btn.gold {{ background: rgba(243, 198, 63, 0.2); border-color: #f3c63f; color: #fde047; }}
+      .status {{ font-size: 11.5px; color: #94a3b8; margin-left: auto; }}
+      canvas {{
+        width: 100%; max-width: 720px; aspect-ratio: 16 / 9; display: block;
+        border-radius: 12px; border: 1px solid #26324a; background: #0b101b;
+      }}
+    </style>
+    </head>
+    <body>
+      <div class="bar">
+        <button class="btn gold" id="playBtn">▶ Play Explainer</button>
+        <button class="btn" id="recBtn">● Record & Download .webm</button>
+        <button class="btn" id="stopBtn">■ Stop</button>
+        <span class="status" id="statusLbl">Ready ({len(scenes)} scenes)</span>
+      </div>
+      <canvas id="vidCanvas" width="960" height="540"></canvas>
+      <script>
+        const DATA = {json.dumps(payload)};
+        const canvas = document.getElementById("vidCanvas");
+        const ctx = canvas.getContext("2d");
+        let playing = false, sceneIdx = 0, sceneT = 0, rafId = null, recorder = null, chunks = [];
+        const SCENE_DUR = 200;
+
+        function wrapLines(text, maxW) {{
+          const words = String(text || "").split(/\\s+/);
+          const lines = [];
+          let cur = "";
+          for (const w of words) {{
+            const test = cur ? cur + " " + w : w;
+            if (ctx.measureText(test).width > maxW && cur) {{ lines.push(cur); cur = w; }}
+            else {{ cur = test; }}
+          }}
+          if (cur) lines.push(cur);
+          return lines.slice(0, 5);
+        }}
+
+        function drawFrame(idx, t) {{
+          const sc = DATA.scenes[idx] || DATA.scenes[0];
+          const progress = Math.min(1, t / SCENE_DUR);
+          const fade = Math.min(1, t / 20);
+          const grad = ctx.createLinearGradient(0, 0, 960, 540);
+          grad.addColorStop(0, "#0b1120");
+          grad.addColorStop(0.6, "#141e33");
+          grad.addColorStop(1, "#1e1a0e");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 960, 540);
+
+          for (let i = 0; i < 6; i++) {{
+            const px = 120 + i * 150 + Math.sin(t * 0.02 + i) * 26;
+            const py = 110 + ((i * 73) % 320) + Math.cos(t * 0.02 + i) * 18;
+            ctx.beginPath();
+            ctx.arc(px, py, 24 + (i % 3) * 14, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(243,198,63,0.06)" : "rgba(59,130,246,0.07)";
+            ctx.fill();
+          }}
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = "rgba(243,198,63,0.18)";
+          ctx.fillRect(64, 58, 150, 30);
+          ctx.fillStyle = "#f3c63f";
+          ctx.font = "700 13px 'DM Sans', sans-serif";
+          ctx.fillText(sc.tag, 78, 78);
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "700 38px 'DM Sans', sans-serif";
+          ctx.fillText(sc.title.slice(0, 40), 64, 152 - (1 - fade) * 18);
+
+          ctx.fillStyle = "#f3c63f";
+          ctx.fillRect(64, 170, 90 + progress * 120, 4);
+
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "400 24px 'DM Sans', sans-serif";
+          wrapLines(sc.body, 820).forEach((ln, li) => ctx.fillText(ln, 64, 232 + li * 38));
+
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 14px 'DM Sans', sans-serif";
+          ctx.fillText("CHANDU AI LAB • NEOCORTEX EXPLAINER VIDEO", 64, 492);
+
+          const totalProg = (idx + progress) / DATA.scenes.length;
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(64, 508, 832, 8);
+          ctx.fillStyle = "#f3c63f";
+          ctx.fillRect(64, 508, 832 * totalProg, 8);
+          ctx.restore();
+        }}
+
+        function tick() {{
+          if (!playing) return;
+          drawFrame(sceneIdx, sceneT++);
+          if (sceneT >= SCENE_DUR) {{
+            sceneT = 0; sceneIdx++;
+            if (sceneIdx >= DATA.scenes.length) {{ stopAll(true); return; }}
+            document.getElementById("statusLbl").textContent = `Scene ${{sceneIdx + 1}}/${{DATA.scenes.length}}`;
+          }}
+          rafId = requestAnimationFrame(tick);
+        }}
+
+        function stopAll(done = false) {{
+          playing = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (recorder && recorder.state !== "inactive") recorder.stop();
+          document.getElementById("statusLbl").textContent = done ? "Finished!" : "Stopped";
+        }}
+
+        document.getElementById("playBtn").onclick = () => {{
+          sceneIdx = 0; sceneT = 0; playing = true;
+          document.getElementById("statusLbl").textContent = `Scene 1/${{DATA.scenes.length}}`;
+          tick();
+        }};
+        document.getElementById("stopBtn").onclick = () => stopAll(false);
+        document.getElementById("recBtn").onclick = () => {{
+          chunks = [];
+          recorder = new MediaRecorder(canvas.captureStream(30), {{ mimeType: "video/webm" }});
+          recorder.ondataavailable = (e) => {{ if (e.data.size) chunks.push(e.data); }};
+          recorder.onstop = () => {{
+            const url = URL.createObjectURL(new Blob(chunks, {{ type: "video/webm" }}));
+            const a = document.createElement("a");
+            a.href = url; a.download = "neocortex-explainer.webm"; a.click();
+            document.getElementById("statusLbl").textContent = "Downloaded neocortex-explainer.webm!";
+          }};
+          recorder.start();
+          sceneIdx = 0; sceneT = 0; playing = true;
+          document.getElementById("statusLbl").textContent = "Recording .webm...";
+          tick();
+        }};
+        drawFrame(0, 20);
+      </script>
+    </body>
+    </html>
+    """
+    components.html(vid_html, height=455, scrolling=False)
 
 
 OUTPUT_DIR = Path("tool_outputs") / "neocortex"
@@ -409,12 +601,31 @@ def show_neocortex_page(page_header, model_map: dict) -> None:
             index=0,
         )
         sd_url = st.text_input("Stable Diffusion URL", value=DEFAULT_SD_URL)
-        enable_audio = st.checkbox("Generate audio with Piper", value=False)
+        enable_audio = st.checkbox("Generate audio (Piper / Kokoro)", value=False)
+        preset_name = st.selectbox("Audio Preset", list(AUDIO_PRESETS.keys()), index=1)
+        preset_cfg = AUDIO_PRESETS[preset_name]
         piper_exe = st.text_input("Piper executable", value="piper")
-        voice_model = st.text_input("Piper voice model path", value="")
+        voice_model = st.text_input("Voice model / Kokoro voice ID", value=preset_cfg["voice"])
+        kokoro_url = st.text_input("Kokoro TTS API URL", value=preset_cfg["url"] or "http://127.0.0.1:8880/v1/audio/speech")
+
+    neo_voice = st.audio_input("Speak Concept (Local Whisper Voice Input)")
+    if neo_voice is not None:
+        raw_v = neo_voice.getvalue()
+        sig = hash(raw_v)
+        if st.session_state.get("last_neo_voice_sig") != sig:
+            st.session_state.last_neo_voice_sig = sig
+            with st.spinner("Transcribing concept with local Whisper..."):
+                try:
+                    transcript, backend = transcribe_audio_bytes(raw_v)
+                    if transcript:
+                        st.session_state["neocortex_concept_input"] = transcript
+                        st.toast(f"Concept captured via {backend}")
+                except Exception as exc:
+                    st.warning(str(exc))
 
     concept = st.text_area(
         "Concept",
+        value=st.session_state.get("neocortex_concept_input", ""),
         placeholder="Example: How does photosynthesis work?",
         height=96,
     )
@@ -447,7 +658,10 @@ def show_neocortex_page(page_header, model_map: dict) -> None:
         if enable_audio:
             with st.spinner("Generating local narration audio..."):
                 try:
-                    audio_path = generate_audio_piper(packet["narration"], piper_exe, voice_model, concept)
+                    if preset_cfg["engine"] == "kokoro":
+                        audio_path = generate_audio_kokoro(packet["narration"], voice_model, kokoro_url, concept)
+                    else:
+                        audio_path = generate_audio_piper(packet["narration"], piper_exe, voice_model, concept)
                 except Exception as exc:
                     st.warning(f"Audio generation skipped: {exc}")
 
@@ -482,6 +696,10 @@ def show_neocortex_page(page_header, model_map: dict) -> None:
         else:
             st.code(packet["image_prompt"], language="text")
             st.caption("Select Built-in SVG preview for an immediate offline visual, or start Automatic1111 for AI image generation.")
+
+    st.divider()
+    st.subheader("Explainer Video Studio (Phase 3)")
+    render_explainer_video_studio(concept_title, packet)
 
     with st.expander("Structured JSON"):
         st.json(packet)

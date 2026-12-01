@@ -65,18 +65,51 @@ def agent_improve_loop(code: str, model: str, steps: int = 2) -> str:
     return code
 
 
+def run_multi_agent_debate(task: str, model: str, rounds: int = 1) -> dict:
+    """3-Agent Debate (Architect vs Critic -> Judge Synthesizer) to produce a stronger spec."""
+    architect_prompt = (
+        "You are the Architect Agent. Propose a crisp, modern implementation plan "
+        "(layout, state, key features, edge cases) in concise bullet points for:\n"
+        f"{task}"
+    )
+    architect_plan = call_llm(model, architect_prompt)
+
+    critic_notes = ""
+    for r in range(rounds):
+        critic_prompt = (
+            f"You are the Critic Agent (Round {r + 1}). Challenge this architecture plan. "
+            "Find UX flaws, missing edge cases, responsiveness issues, or bugs in short bullets:\n"
+            f"Task: {task}\n\nPlan:\n{architect_plan[:2500]}"
+        )
+        critic_notes = call_llm(model, critic_prompt)
+
+    judge_prompt = (
+        "You are the Lead Synthesizer / Judge Agent. Combine the Architect's plan and the "
+        "Critic's feedback into ONE concise, actionable final build specification:\n"
+        f"Task: {task}\n\nArchitect:\n{architect_plan[:2000]}\n\nCritic:\n{critic_notes[:2000]}"
+    )
+    final_spec = call_llm(model, judge_prompt)
+    return {
+        "architect": architect_plan,
+        "critic": critic_notes,
+        "judge": final_spec,
+    }
+
+
 def show_builder_page(page_header, orchestrator):
     page_header("Builder", "Builder Mode", "Generate, preview, and download real applications")
 
     model_choice = st.selectbox("Model", list(MODEL_MAP.keys()))
     selected_model = MODEL_MAP[model_choice]
 
-    col1, col2, col3 = st.columns([2, 1, 1])
+    col1, col2, col3, col4 = st.columns([1.4, 1.4, 1, 1])
     with col1:
-        auto_improve = st.checkbox("Auto-Improve (agent loop)")
+        debate_mode = st.checkbox("Multi-Agent Debate Mode", value=False)
     with col2:
-        steps = st.slider("Max Steps", 1, 10, 3)
+        auto_improve = st.checkbox("Auto-Improve (agent loop)")
     with col3:
+        steps = st.slider("Max Steps", 1, 10, 3)
+    with col4:
         retries = st.slider("Retries", 0, 3, 1)
 
     user_input = st.text_input(
@@ -88,11 +121,29 @@ def show_builder_page(page_header, orchestrator):
         st.session_state.agent_logs = []
 
     if st.button("Run Agent") and user_input.strip():
+        build_prompt = user_input.strip()
+
+        if debate_mode:
+            st.markdown("### Multi-Agent Debate (Architect vs Critic → Judge)")
+            with st.spinner("Agents debating architecture and edge cases..."):
+                debate = run_multi_agent_debate(build_prompt, selected_model, rounds=1)
+            d1, d2, d3 = st.tabs(["Architect Proposal", "Critic Review", "Judge Final Spec"])
+            with d1:
+                st.markdown(debate["architect"])
+            with d2:
+                st.markdown(debate["critic"])
+            with d3:
+                st.markdown(debate["judge"])
+            build_prompt = (
+                f"{build_prompt}\n\nFollow this synthesized engineering specification:\n"
+                f"{debate['judge'][:2500]}"
+            )
+
         agent = AgentEngine(orchestrator, model=selected_model)
 
         with st.spinner("Agent working..."):
             try:
-                result = agent.run(user_input, max_steps=steps, retries=retries)
+                result = agent.run(build_prompt, max_steps=steps, retries=retries)
                 final_output = result["final"]
                 logs = result["steps"]
             except Exception as e:
