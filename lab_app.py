@@ -1,8 +1,11 @@
-﻿import streamlit as st
+﻿import time
+import uuid
+import streamlit as st
 
 from config.models import FLOATING_ASSISTANT_MODEL, MODEL_MAP
 from core.analytics import compute_scores, compute_stats, load_logs
 from core.guidance_engine import generate_guidance
+from core.olap_warehouse import log_feature_access
 from core.orchestrator import MasterOrchestrator
 from core.project_engine import load_project
 from core.skill_map import load_skills
@@ -11,6 +14,7 @@ from pages.builder import show_builder_page
 from pages.dashboard import show_dashboard_page
 from pages.experiments import show_experiments_page
 from pages.knowledge import show_knowledge_page
+from pages.olap_warehouse import show_olap_warehouse_page
 from style import apply_theme, page_header, stat_card
 
 from ai_file_assistant import show_ai_file_assistant_page
@@ -164,6 +168,7 @@ with st.sidebar:
             "Knowledge",
             "Experiments",
             "Dashboard",
+            "OLAP Warehouse",
             "Neocortex",
             "Physics",
             "Game Lab",
@@ -176,6 +181,36 @@ with st.sidebar:
     )
 
 page_name = page
+
+# --- OLAP Feature Access Tracking (logs once per feature switch, with dwell duration) ---
+if "olap_session_id" not in st.session_state:
+    st.session_state.olap_session_id = f"sess-{uuid.uuid4().hex[:8]}"
+
+_now = time.time()
+_prev_page = st.session_state.get("olap_active_page")
+if _prev_page != page_name:
+    _dwell = 0.0
+    if _prev_page is not None and "olap_page_entered_at" in st.session_state:
+        _dwell = max(0.1, _now - st.session_state.olap_page_entered_at)
+        log_feature_access(
+            feature_name=_prev_page,
+            action_type="page_dwell",
+            session_id=st.session_state.olap_session_id,
+            duration_sec=_dwell,
+            model_or_engine="streamlit_ui",
+            details=f"Switched from {_prev_page} to {page_name}",
+        )
+    log_feature_access(
+        feature_name=page_name,
+        action_type="page_visit",
+        session_id=st.session_state.olap_session_id,
+        duration_sec=0.5,
+        model_or_engine="streamlit_ui",
+        details=f"Opened {page_name}",
+    )
+    st.session_state.olap_active_page = page_name
+    st.session_state.olap_page_entered_at = _now
+
 inject_floating_assistant(model=FLOATING_ASSISTANT_MODEL, current_page=page_name)
 
 
@@ -191,6 +226,8 @@ elif page_name == "Experiments":
     show_experiments_page(page_header)
 elif page_name == "Dashboard":
     show_dashboard_page(page_header, stat_card)
+elif page_name == "OLAP Warehouse":
+    show_olap_warehouse_page(page_header, stat_card)
 elif page_name == "Neocortex":
     show_neocortex_page(page_header, MODEL_MAP)
 elif page_name == "Physics":
