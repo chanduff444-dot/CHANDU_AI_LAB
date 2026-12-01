@@ -629,17 +629,49 @@ def show_github_tool_page(page_header):
     )
 
     token = _github_token()
+    login_name = None
+    auth_error = None
+
     if not token:
-        st.error(_github_auth_message())
+        auth_error = _github_auth_message()
+    else:
+        try:
+            user = _get_user(stop_on_error=False)
+            # Trigger lazy PyGithub auth check inside try/except so 401 doesn't crash the page
+            login_name = user.login
+        except Exception as e:
+            auth_error = _github_auth_message(e)
+
+    if auth_error:
+        st.error(auth_error)
+        with st.expander("Update GitHub Personal Access Token (.env)", expanded=True):
+            new_token = st.text_input(
+                "Paste a valid GitHub Personal Access Token",
+                type="password",
+                placeholder="ghp_... or github_pat_...",
+                key="gh_inline_token_update",
+            )
+            if st.button("Save Token & Reconnect", key="gh_save_inline_token"):
+                if new_token.strip():
+                    env_path = os.path.join(os.getcwd(), ".env")
+                    lines = []
+                    if os.path.exists(env_path):
+                        with open(env_path, "r", encoding="utf-8", errors="replace") as ef:
+                            lines = [ln for ln in ef.read().splitlines() if not ln.strip().startswith("GITHUB_TOKEN=")]
+                    lines.append(f"GITHUB_TOKEN={new_token.strip()}")
+                    with open(env_path, "w", encoding="utf-8") as ef:
+                        ef.write("\n".join(lines) + "\n")
+                    os.environ["GITHUB_TOKEN"] = new_token.strip()
+                    st.success("Token saved! Reconnecting...")
+                    st.rerun()
+                else:
+                    st.warning("Please paste a token first.")
+        st.divider()
+        st.caption("Local Git Terminal is still available while GitHub API token is offline:")
+        tab_git_commands()
         return
 
-    try:
-        user = _get_user(stop_on_error=False)
-    except Exception as e:
-        st.error(_github_auth_message(e))
-        return
-
-    st.success(f"✅ Connected as **{user.login}**")
+    st.success(f"✅ Connected as **{login_name}**")
     st.divider()
 
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
