@@ -1,4 +1,4 @@
-from router import choose_model, generate_response
+from core.router import choose_model, generate_response
 
 def main():
     while True:

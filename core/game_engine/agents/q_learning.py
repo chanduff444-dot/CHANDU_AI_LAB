@@ -1,6 +1,8 @@
 import random
 import json
 import os
+from ast import literal_eval
+
 from core.game_engine.agents.base_agent import BaseAgent
 
 
@@ -64,5 +66,5 @@ class QLearningAgent(BaseAgent):
             with open(path, "r") as f:
                 raw = json.load(f)
                 self.q_table = {
-                    eval(k): v for k, v in raw.items()
+                    literal_eval(k): v for k, v in raw.items()
                 }

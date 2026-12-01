@@ -408,9 +408,41 @@ def apply_theme():
         box-shadow: var(--shadow-lg) !important;
     }
 
+    /* Sidebar toggle: always visible */
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] {
+        background: #1a73e8 !important;
+        border-radius: 0 8px 8px 0 !important;
+        width: 28px !important;
+        height: 56px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 3px 0 12px rgba(26,115,232,0.6) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        z-index: 99999 !important;
+        cursor: pointer !important;
+    }
+
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg {
+        color: white !important;
+        fill: white !important;
+        stroke: white !important;
+    }
+
+    button[kind="header"] {
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
     </style>
     """, unsafe_allow_html=True)
-
 
 def hero_banner(
     title: str = "CHANDU",

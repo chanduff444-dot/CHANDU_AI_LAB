@@ -1,4 +1,4 @@
-from rag_engine import rag_generate
+from core.rag_engine import rag_generate
 
 def main():
     while True:

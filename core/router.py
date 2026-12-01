@@ -5,13 +5,12 @@
 
 import requests
 
+from config.models import CODE_MODEL, GENERAL_MODEL, REASONING_MODEL
+
 OLLAMA_GENERATE_URL = "http://localhost:11434/api/generate"
 OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 
 # 🔒 Locked Model Configuration
-GENERAL_MODEL = "mistral"
-CODE_MODEL = "codellama:34b"
-REASONING_MODEL = "llama3:34b"
 
 
 # ==================================================
