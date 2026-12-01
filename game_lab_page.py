@@ -217,7 +217,9 @@ def show_game_lab_page(page_header):
     # AGENT VS YOU
     # ═══════════════════════════════════════════════════════════
 
-    if vs_clicked:
+    if train_clicked or watch_clicked:
+        st.session_state.vs_active = False
+    elif vs_clicked:
         _vs_init(algo_key, grid_size, lr, gamma, epsilon_decay)
 
     if st.session_state.get("vs_active"):
@@ -345,10 +347,16 @@ def show_game_lab_page(page_header):
         elif st.session_state.vs_human_done and not st.session_state.vs_agent_done:
             st.error("💀 You died! The agent is still going...")
 
-        # ── Reset button ──────────────────────────────────────
-        if st.button("🔄 Reset Match", key="vs_reset"):
-            _vs_init(algo_key, grid_size, lr, gamma, epsilon_decay)
-            st.rerun()
+        # ── Reset / Exit buttons ──────────────────────────────
+        r_col1, r_col2 = st.columns(2)
+        with r_col1:
+            if st.button("🔄 Reset Match", key="vs_reset", use_container_width=True):
+                _vs_init(algo_key, grid_size, lr, gamma, epsilon_decay)
+                st.rerun()
+        with r_col2:
+            if st.button("⏹ Exit VS Mode", key="vs_exit", use_container_width=True):
+                st.session_state.vs_active = False
+                st.rerun()
 
         # Auto-rerun to advance the game loop (only while playing)
         if not both_done:
