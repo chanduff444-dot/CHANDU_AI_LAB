@@ -345,22 +345,28 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 
 ## Roadmap
 
+### Completed
 - [x] Modularized `pages/`, `config/`, and `core/` architecture
 - [x] OLAP Star Schema Data Warehouse & live ETL pipeline
 - [x] Interactive 3D animated OLAP Cube (Roll-up, Drill-down, Slice, Dice, Pivot)
 - [x] Windows double-click startup launcher (`start_chandu_lab.bat`)
+- [x] Onboarding flow for first-time users (`setup_wizard.py` + `install_chandu.bat`)
+- [x] Phase 2 Game Lab: Snake + Deep Q-Network (DQN) (`snake.py`, `dqn_agent.py`, `game_lab_page.py`)
 - [x] Neocortex Phase 1: Text explanation
 - [x] Neocortex Phase 1: Static concept visual
 - [x] Neocortex Phase 1: Offline HTML export
-- [ ] Neocortex Phase 1: Piper/Kokoro audio presets
-- [ ] Neocortex Phase 2: Multi-language polish
+- [x] Neocortex Phase 2: Multi-language support (English, Tamil, Hindi, Telugu, Kannada, Malayalam)
+
+### Planned / In Progress
+- [ ] Neocortex Phase 1: Piper/Kokoro audio presets *(manual Piper CLI path exists; Kokoro & presets pending)*
 - [ ] Neocortex Phase 2: Whisper local voice input
 - [ ] Neocortex Phase 3: Explainer video generation
-- [ ] Phase 2 Game Lab: Snake + Deep Q-Network (DQN)
-- [ ] Automated `pytest` suite & CI checks
+- [ ] Hero banner on Brain empty state
+- [ ] Gold progress bar (branding consistency — currently blue-to-teal in `style.py`)
 - [ ] Export experiment results as PDF report
 - [ ] Multi-agent builder (debate mode)
 - [ ] Voice input integration
+- [ ] Automated `pytest` suite & CI checks
 
 ---
 
