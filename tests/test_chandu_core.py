@@ -13,6 +13,7 @@ import numpy as np
 
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
+from core.video_audio import build_srt_from_timeline, generate_tts_voiceover
 from core.video_engine import check_ffmpeg, render_mp4_video
 from core.video_project import render_timeline_project
 from core.voice_engine import _decode_wav_bytes, _resample_linear
@@ -26,6 +27,7 @@ class TestChanduCore(unittest.TestCase):
             "neocortex_page.py",
             "core/olap_warehouse.py",
             "core/pdf_report.py",
+            "core/video_audio.py",
             "core/video_engine.py",
             "core/video_project.py",
             "core/voice_engine.py",
@@ -145,6 +147,53 @@ class TestChanduCore(unittest.TestCase):
         finally:
             out_path.unlink(missing_ok=True)
             out_path.with_suffix(".json").unlink(missing_ok=True)
+
+    def test_video_phase2_tts_and_caption_burnin(self):
+        if not check_ffmpeg():
+            self.skipTest("ffmpeg not installed")
+        vo_path = None
+        if os.name == "nt":
+            vo_path, vo_dur = generate_tts_voiceover("Welcome to Chandu AI Lab Video Studio.", engine="Windows Offline TTS")
+            self.assertTrue(os.path.exists(vo_path))
+            self.assertGreater(vo_dur, 0.3)
+
+        clips = [
+            {
+                "id": "p2c1",
+                "type": "motion_scene",
+                "label": "Voiceover Scene",
+                "tag": "PHASE 2",
+                "title": "Voiceover + Captions",
+                "body": "Testing offline TTS and burned-in Reels captions.",
+                "narration": "Welcome to Chandu AI Lab Video Studio.",
+                "voiceover_path": vo_path,
+                "theme": "Chandu Gold Dark",
+                "duration": 2.0,
+                "transition": "None (Hard Cut)",
+                "transition_dur": 0.4,
+            }
+        ]
+        srt = build_srt_from_timeline(clips)
+        self.assertIn("00:00:00,000 -->", srt)
+        self.assertIn("Welcome to Chandu AI Lab Video Studio.", srt)
+
+        meta = render_timeline_project(
+            clips=clips,
+            title="nle-phase2-test",
+            resolution=(640, 360),
+            fps=12,
+            srt_content=srt,
+            caption_style="Reels Gold Bold",
+        )
+        out_path = Path(meta["path"])
+        try:
+            self.assertTrue(out_path.exists())
+            self.assertIn(b"ftyp", out_path.read_bytes()[:32])
+        finally:
+            out_path.unlink(missing_ok=True)
+            out_path.with_suffix(".json").unlink(missing_ok=True)
+            if vo_path and os.path.exists(vo_path):
+                os.remove(vo_path)
 
 
 if __name__ == "__main__":

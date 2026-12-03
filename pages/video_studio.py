@@ -20,6 +20,13 @@ from PIL import Image
 
 from config.models import MODEL_MAP
 from core.olap_warehouse import log_feature_access
+from core.video_audio import (
+    CAPTION_STYLES,
+    build_srt_from_timeline,
+    generate_tts_voiceover,
+    list_windows_voices,
+    transcribe_video_to_srt,
+)
 from core.video_engine import (
     THEMES,
     check_ffmpeg,
@@ -59,7 +66,7 @@ def show_video_studio_page(page_header, stat_card):
     page_header(
         "Video",
         "AI Video Studio & NLE Editor",
-        "Phase 1 NLE: Multi-Clip Timeline, Trim & Speed, FFmpeg xfade Transitions, Color Grading & Ollama AI Storyboards",
+        "Phase 1 & 2 NLE: Multi-Clip Timeline, Trim/Speed, xfade Transitions, Color LUTs, Offline AI Voiceover, Audio Ducking & Auto-Captions",
     )
 
     ffmpeg_ok = check_ffmpeg()
@@ -255,8 +262,21 @@ def show_video_studio_page(page_header, stat_card):
                         mc1, mc2, mc3 = st.columns([1, 2, 1])
                         clip["tag"] = mc1.text_input("Tag", value=clip.get("tag", "SCENE"), key=f"mtag_{cid}")
                         clip["title"] = mc2.text_input("Headline", value=clip.get("title", ""), key=f"mttl_{cid}")
-                        clip["duration"] = mc3.slider("Duration (s)", 1.5, 8.0, float(clip.get("duration", 3.0)), 0.5, key=f"mdur_{cid}")
+                        clip["duration"] = mc3.slider("Duration (s)", 1.5, 12.0, float(clip.get("duration", 3.0)), 0.5, key=f"mdur_{cid}")
                         clip["body"] = st.text_area("Body Text", value=clip.get("body", ""), height=60, key=f"mbdy_{cid}")
+
+                    # Phase 2: Per-clip Voiceover Narration
+                    clip["narration"] = st.text_input(
+                        "Voiceover Script (optional — defaults to Body/Caption)",
+                        value=clip.get("narration", clip.get("body", clip.get("caption", ""))),
+                        key=f"narr_{cid}",
+                    )
+                    if clip.get("voiceover_path") and os.path.exists(clip["voiceover_path"]):
+                        vc_a, vc_b = st.columns([3, 1])
+                        vc_a.audio(clip["voiceover_path"])
+                        if vc_b.button("Clear Voiceover", key=f"clrvo_{cid}", use_container_width=True):
+                            clip.pop("voiceover_path", None)
+                            st.rerun()
 
                     # Transition to next clip
                     if idx < len(timeline) - 1:
@@ -279,8 +299,89 @@ def show_video_studio_page(page_header, stat_card):
 
             st.divider()
 
+            # --- PHASE 2: AI VOICEOVER & AUTO-CAPTIONS STUDIO ---
+            st.subheader("3. AI Voiceover & Auto-Captions (Phase 2)")
+            vo_tab, cap_tab = st.tabs(["Offline AI Voiceover (TTS)", "Auto-Captions & Subtitle Burn-in"])
+
+            with vo_tab:
+                win_voices = list_windows_voices()
+                v1, v2, v3, v4 = st.columns([1.4, 1.6, 0.9, 1.3])
+                tts_engine = v1.selectbox("TTS Engine", ["Windows Offline TTS", "Piper CLI", "Kokoro Local API"], index=0)
+                if tts_engine == "Windows Offline TTS":
+                    tts_voice = v2.selectbox("System Voice", ["(Default)"] + win_voices, index=0)
+                    tts_voice = "" if tts_voice == "(Default)" else tts_voice
+                elif tts_engine == "Piper CLI":
+                    tts_voice = v2.text_input("Piper .onnx Model Path", value="en_US-lessac-medium.onnx")
+                else:
+                    tts_voice = v2.text_input("Kokoro Voice ID", value="af_heart")
+                tts_rate = v3.slider("Speed", -3, 3, 0)
+                auto_sync_dur = v4.checkbox("Auto-Sync Clip Duration", value=True)
+
+                if st.button("Generate Voiceover for All Clips", use_container_width=True):
+                    gen_count = 0
+                    with st.spinner(f"Synthesizing narration with {tts_engine}..."):
+                        for clip in timeline:
+                            script = str(clip.get("narration") or clip.get("body") or clip.get("caption") or "").strip()
+                            if not script:
+                                continue
+                            try:
+                                wav_p, vo_dur = generate_tts_voiceover(
+                                    script,
+                                    engine=tts_engine,
+                                    voice=tts_voice,
+                                    rate=tts_rate,
+                                )
+                                clip["voiceover_path"] = wav_p
+                                if auto_sync_dur and clip["type"] in ("motion_scene", "image"):
+                                    clip["duration"] = round(max(float(clip.get("duration", 3.0)), vo_dur + 0.45), 1)
+                                gen_count += 1
+                            except Exception as exc:
+                                st.warning(f"Voiceover skipped for {clip['label']}: {exc}")
+                    if gen_count:
+                        st.success(f"Generated voiceover for {gen_count} clip(s)!")
+                        st.rerun()
+
+            with cap_tab:
+                cc1, cc2, cc3 = st.columns([1.4, 1.4, 1.4])
+                if cc1.button("Auto-Generate .SRT from Timeline", use_container_width=True):
+                    st.session_state["nle_srt_text"] = build_srt_from_timeline(timeline)
+                    st.toast("Generated timed .srt captions from timeline!")
+
+                last_for_whisper = st.session_state.get("vs_last_nle_video")
+                if cc2.button("Transcribe Last Export (Whisper)", use_container_width=True, disabled=(not last_for_whisper)):
+                    with st.spinner("Transcribing audio with local Whisper..."):
+                        try:
+                            srt_out, backend = transcribe_video_to_srt(last_for_whisper["path"])
+                            st.session_state["nle_srt_text"] = srt_out
+                            st.toast(f"Transcribed via {backend}!")
+                        except Exception as exc:
+                            st.warning(str(exc))
+
+                caption_style = cc3.selectbox("Caption Style", list(CAPTION_STYLES.keys()), index=0)
+
+                srt_text = st.text_area(
+                    "Editable Subtitles (.SRT format)",
+                    value=st.session_state.get("nle_srt_text", ""),
+                    height=130,
+                    placeholder="1\n00:00:00,000 --> 00:00:03,000\nWelcome to Chandu AI Lab!",
+                )
+                st.session_state["nle_srt_text"] = srt_text
+
+                cb1, cb2 = st.columns([1.5, 1])
+                burn_captions = cb1.checkbox("Burn Captions into Exported MP4", value=bool(srt_text.strip()))
+                if srt_text.strip():
+                    cb2.download_button(
+                        "Download .SRT File",
+                        data=srt_text.encode("utf-8"),
+                        file_name="chandu_captions.srt",
+                        mime="text/plain",
+                        use_container_width=True,
+                    )
+
+            st.divider()
+
             # --- COLOR GRADING, AUDIO & EXPORT ---
-            st.subheader("3. Color Grading, Music & Export")
+            st.subheader("4. Color Grading, Music Mix & Export")
             g1, g2, g3, g4 = st.columns([1.5, 1, 1, 1])
             with g1:
                 color_preset = st.selectbox("Cinema LUT Preset", list(COLOR_PRESETS.keys()), index=0)
@@ -291,11 +392,12 @@ def show_video_studio_page(page_header, stat_card):
             with g4:
                 saturation = st.slider("Saturation", 0.0, 1.8, 1.0, 0.05)
 
-            f1, f2, f3, f4 = st.columns([1, 1, 1.4, 1])
+            f1, f2, f3, f4, f5 = st.columns([0.9, 1.0, 1.4, 0.9, 0.9])
             sharpen = f1.checkbox("Sharpen", value=False)
             vignette = f2.checkbox("Cinema Vignette", value=False)
             bgm_file = f3.file_uploader("Background Music (MP3/WAV)", type=["mp3", "wav", "m4a"], key="nle_bgm")
-            bgm_vol = f4.slider("Music Volume", 0.05, 1.0, 0.30, 0.05)
+            bgm_vol = f4.slider("Music Vol", 0.05, 1.0, 0.30, 0.05)
+            auto_duck = f5.checkbox("Auto-Duck", value=True, help="Automatically lowers music while voiceover speaks")
 
             ex1, ex2, ex3, ex4 = st.columns([1.8, 1.3, 0.8, 1.3])
             proj_title = ex1.text_input("Project Export Name", value="CK_Lab_Showcase", key="nle_proj_title")
@@ -325,6 +427,9 @@ def show_video_studio_page(page_header, stat_card):
                         color_grade=grade_cfg,
                         bg_music_path=tmp_bgm,
                         bg_music_volume=bgm_vol,
+                        auto_duck=auto_duck,
+                        srt_content=srt_text if burn_captions else "",
+                        caption_style=caption_style,
                         progress_callback=lambda p, msg: prog.progress(min(1.0, p), text=msg),
                     )
                     st.session_state["vs_last_nle_video"] = meta

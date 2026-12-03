@@ -177,6 +177,8 @@ def _normalize_clip_to_segment(
     speed = max(0.25, min(4.0, float(clip.get("speed", 1.0) or 1.0)))
     reverse = bool(clip.get("reverse", False))
     mute = bool(clip.get("mute", False))
+    vo_path = clip.get("voiceover_path")
+    has_vo = bool(vo_path and os.path.exists(vo_path))
 
     if ctype == "motion_scene":
         raw_dur = max(1.0, float(clip.get("duration", 3.0) or 3.0))
@@ -193,15 +195,29 @@ def _normalize_clip_to_segment(
             vf_parts = [f"fps={fps}", "format=yuv420p"]
             if color_vf:
                 vf_parts.append(color_vf)
-            cmd = [
-                "ffmpeg", "-y",
-                "-i", str(src_path),
-                "-f", "lavfi", "-t", f"{raw_dur:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-vf", ",".join(vf_parts),
-                "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-shortest",
-                str(out_path),
-            ]
+            if has_vo:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-i", str(vo_path),
+                    "-map", "0:v:0", "-map", "1:a:0",
+                    "-vf", ",".join(vf_parts),
+                    "-af", f"aresample=44100,apad=whole_dur={raw_dur:.3f}",
+                    "-t", f"{raw_dur:.3f}",
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k",
+                    str(out_path),
+                ]
+            else:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-f", "lavfi", "-t", f"{raw_dur:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-vf", ",".join(vf_parts),
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    str(out_path),
+                ]
             _run_ffmpeg(cmd)
         finally:
             src_path.unlink(missing_ok=True)
@@ -223,15 +239,29 @@ def _normalize_clip_to_segment(
             vf_parts = [f"fps={fps}", "format=yuv420p"]
             if color_vf:
                 vf_parts.append(color_vf)
-            cmd = [
-                "ffmpeg", "-y",
-                "-i", str(src_path),
-                "-f", "lavfi", "-t", f"{raw_dur:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-vf", ",".join(vf_parts),
-                "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-shortest",
-                str(out_path),
-            ]
+            if has_vo:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-i", str(vo_path),
+                    "-map", "0:v:0", "-map", "1:a:0",
+                    "-vf", ",".join(vf_parts),
+                    "-af", f"aresample=44100,apad=whole_dur={raw_dur:.3f}",
+                    "-t", f"{raw_dur:.3f}",
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k",
+                    str(out_path),
+                ]
+            else:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-f", "lavfi", "-t", f"{raw_dur:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-vf", ",".join(vf_parts),
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    str(out_path),
+                ]
             _run_ffmpeg(cmd)
         finally:
             src_path.unlink(missing_ok=True)
@@ -304,6 +334,9 @@ def render_timeline_project(
     color_grade: Optional[Dict[str, Any]] = None,
     bg_music_path: Optional[str] = None,
     bg_music_volume: float = 0.35,
+    auto_duck: bool = True,
+    srt_content: str = "",
+    caption_style: str = "Reels Gold Bold",
     progress_callback: Optional[Callable[[float, str], None]] = None,
 ) -> Dict[str, Any]:
     """
@@ -391,27 +424,32 @@ def render_timeline_project(
             ]
             _run_ffmpeg(cmd)
 
-        # 3. Optional background music mixing
+        # 3. Optional background music mixing (with Phase 2 Auto-Ducking)
+        mixed_path = tmpdir / "mixed.mp4"
         if bg_music_path and os.path.exists(bg_music_path):
+            from core.video_audio import mix_audio_with_ducking
+
             if progress_callback:
-                progress_callback(0.90, "Mixing background music track...")
-            vol = max(0.05, min(1.5, float(bg_music_volume)))
-            cmd = [
-                "ffmpeg", "-y",
-                "-i", str(stitched_path),
-                "-stream_loop", "-1", "-i", bg_music_path,
-                "-filter_complex",
-                f"[1:a]volume={vol:.2f}[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]",
-                "-map", "0:v:0",
-                "-map", "[aout]",
-                "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "192k",
-                "-movflags", "+faststart",
-                str(out_path),
-            ]
-            _run_ffmpeg(cmd)
+                progress_callback(0.84, "Mixing background music with Auto-Ducking..." if auto_duck else "Mixing background music...")
+            mix_audio_with_ducking(
+                stitched_path,
+                bg_music_path,
+                mixed_path,
+                music_volume=bg_music_volume,
+                auto_duck=auto_duck,
+            )
         else:
-            shutil.copy2(stitched_path, out_path)
+            shutil.copy2(stitched_path, mixed_path)
+
+        # 4. Optional Phase 2 Burned-in Subtitles / Kinetic Captions
+        if srt_content and srt_content.strip():
+            from core.video_audio import burn_subtitles_ffmpeg
+
+            if progress_callback:
+                progress_callback(0.93, f"Burning '{caption_style}' captions into video...")
+            burn_subtitles_ffmpeg(mixed_path, srt_content, out_path, style_name=caption_style)
+        else:
+            shutil.copy2(mixed_path, out_path)
 
     if progress_callback:
         progress_callback(1.0, "Export complete!")
