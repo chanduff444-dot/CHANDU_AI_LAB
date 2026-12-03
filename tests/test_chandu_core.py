@@ -248,6 +248,51 @@ class TestChanduCore(unittest.TestCase):
                 gif_path.unlink(missing_ok=True)
             proj_path.unlink(missing_ok=True)
 
+    def test_video_phase5_karaoke_ass_and_pip(self):
+        if not check_ffmpeg():
+            self.skipTest("ffmpeg not installed")
+        # Create a tiny secondary clip for PiP
+        pip_meta = render_mp4_video(
+            scenes=[{"tag": "PIP", "title": "PiP Cam", "body": "Overlay demo"}],
+            title="pip-src-test",
+            resolution=(320, 180),
+            fps=12,
+            seconds_per_scene=1.0,
+        )
+        pip_src = Path(pip_meta["path"])
+        clips = [
+            {
+                "id": "p5c1",
+                "type": "motion_scene",
+                "label": "Karaoke Scene",
+                "tag": "PHASE 5",
+                "title": "Word-by-Word Karaoke",
+                "body": "Chandu AI Lab highlights every spoken word in gold.",
+                "narration": "Chandu AI Lab highlights every spoken word in gold.",
+                "theme": "Chandu Gold Dark",
+                "duration": 1.6,
+                "transition": "None (Hard Cut)",
+                "transition_dur": 0.3,
+            }
+        ]
+        meta = render_timeline_project(
+            clips=clips,
+            title="nle-phase5-test",
+            resolution=(640, 360),
+            fps=12,
+            karaoke_captions=True,
+            pip_config={"secondary_path": str(pip_src), "layout": "Picture-in-Picture (Bottom-Right)", "pip_scale": 0.28},
+        )
+        out_path = Path(meta["path"])
+        try:
+            self.assertTrue(out_path.exists())
+            self.assertIn(b"ftyp", out_path.read_bytes()[:32])
+        finally:
+            out_path.unlink(missing_ok=True)
+            out_path.with_suffix(".json").unlink(missing_ok=True)
+            pip_src.unlink(missing_ok=True)
+            pip_src.with_suffix(".json").unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,11 +35,13 @@ from core.video_engine import (
     render_mp4_video,
 )
 from core.video_fx import (
+    check_comfyui_status,
     detect_best_video_encoder,
     export_mp4_to_gif,
     generate_ai_broll_image,
     list_video_projects,
     load_video_project,
+    record_screen_to_mp4,
     save_video_project,
 )
 from core.video_project import (
@@ -218,6 +220,44 @@ def show_video_studio_page(page_header, stat_card):
                 })
                 st.toast(f"Added motion scene: {ms_title.strip()}")
                 st.rerun()
+
+        # Phase 5: Built-in Screen Recorder & ComfyUI Status
+        with st.expander("Phase 5: Built-in Screen Recorder (Windows) & ComfyUI Local AI Video", expanded=False):
+            sr1, sr2, sr3, sr4 = st.columns([1.2, 0.9, 1.3, 1.4])
+            rec_sec = sr1.slider("Record Duration (s)", 3, 25, 5, key="p5_rec_sec")
+            rec_fps = sr2.selectbox("Rec FPS", [12, 15, 24], index=1, key="p5_rec_fps")
+            with sr3:
+                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                if st.button("● Record Screen → Timeline", use_container_width=True):
+                    with st.spinner(f"Recording desktop for {rec_sec}s..."):
+                        try:
+                            rec_path = record_screen_to_mp4(duration_sec=rec_sec, fps=rec_fps)
+                            info = probe_video(rec_path)
+                            thumb = extract_thumbnail(rec_path, "video")
+                            timeline.append({
+                                "id": uuid.uuid4().hex[:6],
+                                "type": "video",
+                                "label": Path(rec_path).name,
+                                "path": rec_path,
+                                "thumb": thumb,
+                                "source_duration": info["duration"],
+                                "start_sec": 0.0,
+                                "end_sec": info["duration"],
+                                "speed": 1.0,
+                                "reverse": False,
+                                "mute": True,
+                                "transition": "Crossfade",
+                                "transition_dur": 0.6,
+                            })
+                            st.toast(f"Recorded {info['duration']}s screen clip & added to timeline!")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(str(exc))
+            with sr4:
+                comfy_url = st.text_input("ComfyUI API URL", value="http://127.0.0.1:8188", key="p5_comfy_url")
+                if st.button("Check ComfyUI Status", use_container_width=True):
+                    ok, msg = check_comfyui_status(comfy_url)
+                    (st.success if ok else st.info)(msg)
 
         # Phase 3: Procedural Motion Scenes & Local AI B-Roll
         with st.expander("Phase 3: Add Procedural Code Typing, Animated Chart, or Local AI B-Roll", expanded=False):
@@ -490,11 +530,12 @@ def show_video_studio_page(page_header, stat_card):
                 )
                 st.session_state["nle_srt_text"] = srt_text
 
-                cb1, cb2 = st.columns([1.5, 1])
-                burn_captions = cb1.checkbox("Burn Captions into Exported MP4", value=bool(srt_text.strip()))
+                cb1, cb2, cb3 = st.columns([1.3, 1.5, 1.0])
+                burn_captions = cb1.checkbox("Burn .SRT Captions", value=bool(srt_text.strip()))
+                karaoke_captions = cb2.checkbox("Word-by-Word Gold Karaoke (CapCut Style)", value=False)
                 if srt_text.strip():
-                    cb2.download_button(
-                        "Download .SRT File",
+                    cb3.download_button(
+                        "Download .SRT",
                         data=srt_text.encode("utf-8"),
                         file_name="chandu_captions.srt",
                         mime="text/plain",
@@ -512,6 +553,23 @@ def show_video_studio_page(page_header, stat_card):
                 lt_name = lt1.text_input("Lower-Third Name (optional)", placeholder="e.g. Chandrajit (CK Lab)", key="nle_lt_name")
                 lt_sub = lt2.text_input("Lower-Third Role / Subtitle", placeholder="e.g. Creator of Chandu AI Lab", key="nle_lt_sub")
                 lt_dur = lt3.slider("Show (sec)", 2.0, 12.0, 5.0, 0.5, key="nle_lt_dur")
+
+                st.markdown("**Phase 5: Picture-in-Picture (PiP) / Split-Screen Overlay**")
+                pp1, pp2, pp3 = st.columns([1.6, 1.5, 0.9])
+                pip_file = pp1.file_uploader("Secondary Video Clip (Webcam/Demo MP4)", type=["mp4", "mov", "webm"], key="nle_pip_up")
+                pip_layout = pp2.selectbox(
+                    "Layout",
+                    [
+                        "Picture-in-Picture (Bottom-Right)",
+                        "Picture-in-Picture (Top-Right)",
+                        "Picture-in-Picture (Bottom-Left)",
+                        "Picture-in-Picture (Top-Left)",
+                        "Split-Screen (Left / Right)",
+                    ],
+                    index=0,
+                    key="nle_pip_layout",
+                )
+                pip_scale = pp3.slider("PiP Size", 0.18, 0.45, 0.28, 0.02, key="nle_pip_scale")
 
             st.divider()
 
@@ -546,6 +604,7 @@ def show_video_studio_page(page_header, stat_card):
                 prog = st.progress(0.0, text="Starting NLE render...")
                 tmp_bgm = _save_temp_audio(bgm_file)
                 tmp_logo = _save_uploaded_media(logo_file, "logo") if logo_file is not None else None
+                tmp_pip = _save_uploaded_media(pip_file, "pip") if pip_file is not None else None
                 grade_cfg = {
                     "preset": color_preset,
                     "brightness": brightness,
@@ -563,6 +622,11 @@ def show_video_studio_page(page_header, stat_card):
                     "lower_third_sub": lt_sub,
                     "lower_third_duration": lt_dur,
                 }
+                pip_cfg = {
+                    "secondary_path": tmp_pip,
+                    "layout": pip_layout,
+                    "pip_scale": pip_scale,
+                }
                 try:
                     meta = render_timeline_project(
                         clips=timeline,
@@ -575,7 +639,9 @@ def show_video_studio_page(page_header, stat_card):
                         auto_duck=auto_duck,
                         srt_content=srt_text if burn_captions else "",
                         caption_style=caption_style,
+                        karaoke_captions=karaoke_captions,
                         overlays=ov_cfg,
+                        pip_config=pip_cfg,
                         progress_callback=lambda p, msg: prog.progress(min(1.0, p), text=msg),
                     )
                     st.session_state["vs_last_nle_video"] = meta

@@ -369,6 +369,7 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Video Studio Phase 2: Offline AI Voiceover (Windows SAPI / Piper / Kokoro), Multi-Track Audio Auto-Ducking (`sidechaincompress`) & Auto-Captions / Whisper SRT Burn-in (`core/video_audio.py`)
 - [x] Video Studio Phase 3: Procedural Animated Code-Typing & Growing Bar Chart Clips, Local AI B-Roll (A1111), Logo Watermarks & Lower-Thirds (`core/video_fx.py`)
 - [x] Video Studio Phase 4: Save/Reload Projects (`.ckvid.json`), NVIDIA `h264_nvenc` Detection & Palette-Optimized Animated GIF Export (`core/video_fx.py`)
+- [x] Video Studio Phase 5: Built-in Windows Screen Recorder (`gdigrab`), Word-by-Word Gold Karaoke `.ASS` Captions, Picture-in-Picture / Split-Screen & ComfyUI Connector (`core/video_audio.py` + `core/video_fx.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
 
 ---

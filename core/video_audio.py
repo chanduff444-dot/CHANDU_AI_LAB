@@ -256,6 +256,107 @@ def burn_subtitles_ffmpeg(
     return output_mp4
 
 
+def _fmt_ass_time(seconds: float) -> str:
+    cs_total = max(0, int(round(seconds * 100)))
+    hrs, rem = divmod(cs_total, 360000)
+    mins, rem = divmod(rem, 6000)
+    secs, cs = divmod(rem, 100)
+    return f"{hrs}:{mins:02d}:{secs:02d}.{cs:02d}"
+
+
+def build_karaoke_ass_from_timeline(
+    clips: List[Dict[str, Any]],
+    width: int = 1280,
+    height: int = 720,
+) -> str:
+    """
+    Phase 5: Build a CapCut/Reels-style Word-by-Word Gold Karaoke .ASS subtitle file.
+    Each word highlights progressively in Chandu Gold (&H003FC6F3) using native ASS \\kf tags.
+    """
+    font_size = max(26, int(round(height * 0.056)))
+    margin_v = max(44, int(round(height * 0.095)))
+    header = (
+        "[Script Info]\n"
+        "ScriptType: v4.00+\n"
+        f"PlayResX: {width}\n"
+        f"PlayResY: {height}\n"
+        "WrapStyle: 2\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        # PrimaryColour = Gold (highlighted), SecondaryColour = Crisp White (before spoken)
+        f"Style: Karaoke,Arial,{font_size},&H003FC6F3,&H00FFFFFF,&H00000000,&H99000000,"
+        f"-1,0,0,0,100,100,0,0,1,3,1,2,40,40,{margin_v},1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+
+    events: List[str] = []
+    cursor = 0.0
+
+    for i, clip in enumerate(clips):
+        if clip["type"] == "video":
+            raw_d = max(0.2, float(clip.get("end_sec", clip.get("source_duration", 3.0))) - float(clip.get("start_sec", 0.0)))
+            dur = raw_d / max(0.25, float(clip.get("speed", 1.0) or 1.0))
+            text = str(clip.get("narration") or clip.get("caption") or "").strip()
+        elif clip["type"] == "image":
+            dur = max(0.5, float(clip.get("duration", 3.5) or 3.5))
+            text = str(clip.get("narration") or clip.get("caption") or "").strip()
+        else:
+            dur = max(0.5, float(clip.get("duration", 3.0) or 3.0))
+            text = str(clip.get("narration") or clip.get("body") or clip.get("title") or "").strip()
+
+        words = [w for w in text.split() if w]
+        if words:
+            # Group into punchy 5-word karaoke phrases
+            group_size = 5
+            groups = [words[j : j + group_size] for j in range(0, len(words), group_size)]
+            g_dur = dur / len(groups)
+            for gi, grp in enumerate(groups):
+                t0 = cursor + gi * g_dur
+                t1 = max(t0 + 0.25, t0 + g_dur - 0.04)
+                word_cs = max(8, int(round(((t1 - t0) * 100) / len(grp))))
+                karaoke_line = " ".join(f"{{\\kf{word_cs}}}{w.replace('{', '').replace('}', '')}" for w in grp)
+                events.append(f"Dialogue: 0,{_fmt_ass_time(t0)},{_fmt_ass_time(t1)},Karaoke,,0,0,0,,{karaoke_line}")
+
+        trans_name = clip.get("transition", "Crossfade")
+        tdur = 0.0 if (trans_name == "None (Hard Cut)" or i == len(clips) - 1) else min(float(clip.get("transition_dur", 0.6) or 0.6), dur * 0.45)
+        cursor = max(0.0, cursor + dur - tdur)
+
+    return header + "\n".join(events) + "\n"
+
+
+def burn_ass_subtitles_ffmpeg(input_mp4: Path, ass_content: str, output_mp4: Path) -> Path:
+    """Burn a styled .ASS (including Karaoke word-by-word) subtitle file into MP4."""
+    if not ass_content.strip():
+        shutil.copy2(input_mp4, output_mp4)
+        return output_mp4
+
+    with tempfile.NamedTemporaryFile("w", suffix=".ass", delete=False, encoding="utf-8") as af:
+        af.write(ass_content)
+        ass_path = Path(af.name)
+
+    try:
+        esc = _escape_ffmpeg_sub_path(ass_path)
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", str(input_mp4),
+            "-vf", f"ass='{esc}'",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p",
+            "-c:a", "copy",
+            "-movflags", "+faststart",
+            str(output_mp4),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"Karaoke ASS burn-in failed: {(res.stderr or res.stdout)[-400:]}")
+    finally:
+        ass_path.unlink(missing_ok=True)
+
+    return output_mp4
+
+
 def mix_audio_with_ducking(
     video_in: Path,
     bg_music_path: str,

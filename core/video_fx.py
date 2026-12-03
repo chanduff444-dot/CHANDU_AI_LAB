@@ -421,3 +421,103 @@ def apply_overlays_ffmpeg(
             lt_png.unlink(missing_ok=True)
 
     return output_mp4
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: Built-in Screen Recorder (Windows gdigrab), PiP / Split-Screen & ComfyUI
+# ---------------------------------------------------------------------------
+def record_screen_to_mp4(duration_sec: float = 5.0, fps: int = 15) -> str:
+    """Record the live Windows desktop using FFmpeg gdigrab directly into MP4."""
+    if not check_ffmpeg():
+        raise RuntimeError("FFmpeg not found in PATH.")
+    if os.name != "nt":
+        raise RuntimeError("Built-in gdigrab screen recorder is supported on Windows.")
+
+    ensure_media_cache()
+    out_path = MEDIA_CACHE_DIR / f"screen-{datetime.now().strftime('%H%M%S')}-{uuid.uuid4().hex[:5]}.mp4"
+    dur = max(2.0, min(60.0, float(duration_sec)))
+    cmd = [
+        "ffmpeg", "-y",
+        "-f", "gdigrab",
+        "-framerate", str(max(8, min(30, int(fps)))),
+        "-t", f"{dur:.1f}",
+        "-i", "desktop",
+        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+        "-movflags", "+faststart",
+        str(out_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=int(dur) + 30)
+    if res.returncode != 0 or not out_path.exists():
+        raise RuntimeError(f"Screen recording failed: {(res.stderr or res.stdout)[-300:]}")
+    return str(out_path)
+
+
+def apply_pip_or_split_ffmpeg(
+    main_mp4: Path,
+    secondary_mp4: str,
+    output_mp4: Path,
+    width: int,
+    height: int,
+    layout: str = "Picture-in-Picture (Bottom-Right)",
+    pip_scale: float = 0.28,
+) -> Path:
+    """
+    Phase 5: Composite a secondary video clip over the main timeline as:
+      - Picture-in-Picture (Bottom-Right / Top-Right / Bottom-Left / Top-Left)
+      - Split-Screen (Left / Right)
+    """
+    if not secondary_mp4 or not os.path.exists(secondary_mp4):
+        shutil.copy2(main_mp4, output_mp4)
+        return output_mp4
+
+    if layout == "Split-Screen (Left / Right)":
+        half_w = (width // 2) - (width // 2) % 2
+        fc = (
+            f"[0:v]scale={half_w}:{height}:force_original_aspect_ratio=increase,crop={half_w}:{height}[left];"
+            f"[1:v]scale={half_w}:{height}:force_original_aspect_ratio=increase,crop={half_w}:{height}[right];"
+            f"[left][right]hstack=inputs=2[vout]"
+        )
+    else:
+        pip_w = max(120, int(width * max(0.15, min(0.5, pip_scale))))
+        pip_w -= pip_w % 2
+        pos_map = {
+            "Picture-in-Picture (Bottom-Right)": "W-w-28:H-h-28",
+            "Picture-in-Picture (Top-Right)": "W-w-28:28",
+            "Picture-in-Picture (Bottom-Left)": "28:H-h-28",
+            "Picture-in-Picture (Top-Left)": "28:28",
+        }
+        xy = pos_map.get(layout, "W-w-28:H-h-28")
+        fc = (
+            f"[1:v]scale={pip_w}:-2,pad=iw+6:ih+6:3:3:color=0xf3c63f[pip];"
+            f"[0:v][pip]overlay={xy}:shortest=1[vout]"
+        )
+
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(main_mp4),
+        "-stream_loop", "-1", "-i", str(secondary_mp4),
+        "-filter_complex", fc,
+        "-map", "[vout]",
+        "-map", "0:a?",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p",
+        "-c:a", "copy",
+        "-shortest",
+        "-movflags", "+faststart",
+        str(output_mp4),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"PiP/Split-Screen render failed: {(res.stderr or res.stdout)[-400:]}")
+    return output_mp4
+
+
+def check_comfyui_status(comfy_url: str = "http://127.0.0.1:8188") -> Tuple[bool, str]:
+    """Check if a local ComfyUI server (AnimateDiff / Wan2.1) is reachable."""
+    try:
+        resp = requests.get(f"{comfy_url.rstrip('/')}/system_stats", timeout=3)
+        if resp.status_code == 200:
+            return True, "ComfyUI Online"
+        return False, f"HTTP {resp.status_code}"
+    except Exception:
+        return False, "ComfyUI Offline (start ComfyUI on :8188 to enable)"

@@ -389,7 +389,9 @@ def render_timeline_project(
     auto_duck: bool = True,
     srt_content: str = "",
     caption_style: str = "Reels Gold Bold",
+    karaoke_captions: bool = False,
     overlays: Optional[Dict[str, Any]] = None,
+    pip_config: Optional[Dict[str, Any]] = None,
     progress_callback: Optional[Callable[[float, str], None]] = None,
 ) -> Dict[str, Any]:
     """
@@ -494,16 +496,36 @@ def render_timeline_project(
         else:
             shutil.copy2(stitched_path, mixed_path)
 
-        # 4. Optional Phase 3 Overlays (Logo Watermark + Lower-Third)
+        # 4. Optional Phase 5 PiP / Split-Screen Compositing
+        pip_path = tmpdir / "pip.mp4"
+        pc = pip_config or {}
+        if pc.get("secondary_path") and os.path.exists(str(pc.get("secondary_path"))):
+            from core.video_fx import apply_pip_or_split_ffmpeg
+
+            if progress_callback:
+                progress_callback(0.86, f"Compositing {pc.get('layout', 'Picture-in-Picture')}...")
+            apply_pip_or_split_ffmpeg(
+                mixed_path,
+                str(pc["secondary_path"]),
+                pip_path,
+                width=width,
+                height=height,
+                layout=pc.get("layout", "Picture-in-Picture (Bottom-Right)"),
+                pip_scale=float(pc.get("pip_scale", 0.28) or 0.28),
+            )
+        else:
+            shutil.copy2(mixed_path, pip_path)
+
+        # 5. Optional Phase 3 Overlays (Logo Watermark + Lower-Third)
         overlaid_path = tmpdir / "overlaid.mp4"
         ov = overlays or {}
         if ov.get("logo_path") or (ov.get("lower_third_name") or "").strip():
             from core.video_fx import apply_overlays_ffmpeg
 
             if progress_callback:
-                progress_callback(0.89, "Applying Logo Watermark & Lower-Third overlays...")
+                progress_callback(0.90, "Applying Logo Watermark & Lower-Third overlays...")
             apply_overlays_ffmpeg(
-                mixed_path,
+                pip_path,
                 overlaid_path,
                 width=width,
                 height=height,
@@ -516,10 +538,17 @@ def render_timeline_project(
                 lower_third_duration=float(ov.get("lower_third_duration", 5.0) or 5.0),
             )
         else:
-            shutil.copy2(mixed_path, overlaid_path)
+            shutil.copy2(pip_path, overlaid_path)
 
-        # 5. Optional Phase 2 Burned-in Subtitles / Kinetic Captions
-        if srt_content and srt_content.strip():
+        # 6. Optional Phase 2/5 Burned-in Subtitles (Word-by-Word Karaoke ASS or SRT)
+        if karaoke_captions:
+            from core.video_audio import build_karaoke_ass_from_timeline, burn_ass_subtitles_ffmpeg
+
+            if progress_callback:
+                progress_callback(0.95, "Burning Word-by-Word Gold Karaoke captions...")
+            ass_text = build_karaoke_ass_from_timeline(clips, width=width, height=height)
+            burn_ass_subtitles_ffmpeg(overlaid_path, ass_text, out_path)
+        elif srt_content and srt_content.strip():
             from core.video_audio import burn_subtitles_ffmpeg
 
             if progress_callback:
