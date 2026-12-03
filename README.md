@@ -1,7 +1,9 @@
 # CHANDU AI LAB
 ### Personal AI Operating System · Intelligence Redefined
 
-> A self-aware AI workspace that tracks your cognitive growth, trains RL agents, builds apps, analyzes feature/memory usage through a live 3D OLAP Data Warehouse, and learns from your interactions — all running locally on Ollama.
+[![Chandu AI Lab CI](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml/badge.svg)](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml)
+
+> A self-aware AI workspace that tracks your cognitive growth, trains RL agents, builds apps, analyzes feature/memory usage through a live 3D OLAP Data Warehouse, edits HD MP4 videos, explores formal Turing Machines, and learns from your interactions — all running locally on Ollama.
 
 ---
 
@@ -55,16 +57,26 @@ CHANDU_CORE/
 │   └── paths.py            # Shared dataset & runtime paths
 │
 ├── pages/
-│   ├── brain.py            # Hybrid AI chat page
-│   ├── builder.py          # Multi-step AI app builder page
+│   ├── brain.py            # Hybrid AI chat page + Hero Banner + Whisper Voice Input
+│   ├── builder.py          # Multi-Agent Debate Mode AI app builder page
 │   ├── knowledge.py        # PDF RAG knowledge base page
-│   ├── experiments.py      # ML experiment tracker page
+│   ├── experiments.py      # ML experiment tracker + PDF report export
 │   ├── dashboard.py        # Cognitive Intelligence Dashboard
-│   └── olap_warehouse.py   # Animated 3D OLAP Cube, Pivot Matrix & SQL Explorer
+│   ├── olap_warehouse.py   # Animated 3D OLAP Cube, Pivot Matrix & SQL Explorer
+│   ├── video_studio.py     # 5-Phase Pro NLE Video Studio & AI Storyboard Editor
+│   └── turing_lab.py       # 4-View Synchronized DTM, NTM & Multi-Tape Explorer
 │
 ├── core/
 │   ├── orchestrator.py     # Master AI router
 │   ├── olap_warehouse.py   # ETL Pipeline, SQLite Star Schema Warehouse & OLAP Cube Engine
+│   ├── video_engine.py     # HD MP4 Motion & Ken Burns renderer (PIL + FFmpeg)
+│   ├── video_project.py    # NLE Multi-Clip Timeline, Trim/Speed, xfade & Color LUTs
+│   ├── video_audio.py      # Offline TTS, Auto-Ducking, SRT & Karaoke ASS Captions
+│   ├── video_fx.py         # Code/Chart clips, Overlays, Screen Recorder, PiP, GIF & Projects
+│   ├── turing_engine.py    # Formal 7-Tuple DTM, NTM (BFS Tree), Multi-Tape & Trace Validator
+│   ├── turing_presets.py   # Verified benchmark Turing Machines (Increment, Palindrome, 0^n1^n, NTM)
+│   ├── pdf_report.py       # Zero-dependency PDF 1.4 experiment report generator
+│   ├── voice_engine.py     # Local Whisper speech-to-text engine
 │   ├── guidance_engine.py  # Proactive learning suggestions
 │   ├── project_engine.py   # Active project + milestones
 │   ├── analytics.py        # Interaction log analysis
@@ -81,6 +93,9 @@ CHANDU_CORE/
 │       │   └── dqn_agent.py        # Deep Q-Network
 │       ├── trainer.py              # Training loop
 │       └── renderer.py             # Grid -> HTML renderer
+│
+├── tests/
+│   └── test_chandu_core.py     # Automated unit tests (OLAP, PDF, Voice, Video NLE, Turing Lab)
 │
 ├── chandu_lab/
 │   └── experiment_tracker.py   # Log + compare ML experiments

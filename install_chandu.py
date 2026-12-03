@@ -12,9 +12,12 @@ ENV_PATH = ROOT / ".env"
 REQUIRED_DIRS = [
     "data",
     "data/logs",
+    "data/warehouse",
     "data/vector_store",
     "data/memory_store",
     "data/models",
+    "tool_outputs/videos",
+    "tool_outputs/video_projects",
     "datasets",
 ]
 
@@ -27,15 +30,18 @@ OLLAMA_MODELS = [
 
 
 def run(args, timeout=None):
-    return subprocess.run(
-        args,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        return subprocess.run(
+            args,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except FileNotFoundError as exc:
+        return subprocess.CompletedProcess(args=args, returncode=127, stdout="", stderr=str(exc))
 
 
 def ask(prompt, default="", secret=False):
@@ -94,6 +100,7 @@ def ensure_dirs():
         log_file.write_text("[]\n", encoding="utf-8")
 
     projects_file = ROOT / "chandu_lab" / "projects.json"
+    projects_file.parent.mkdir(parents=True, exist_ok=True)
     if not projects_file.exists():
         projects_file.write_text(json.dumps({"projects": []}, indent=4), encoding="utf-8")
 
@@ -126,8 +133,6 @@ def configure_env():
         "GITHUB_TOKEN": github_token,
         "OLLAMA_URL": ollama_url,
         "CHANDU_SETUP_COMPLETE": "1",
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
     })
     print(".env saved for this machine.")
 
@@ -241,6 +246,7 @@ def main():
     check_git()
     setup_ollama()
     warm_python_models()
+    save_env({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
     ingest_existing_pdfs()
 
     print("\nSetup complete.")

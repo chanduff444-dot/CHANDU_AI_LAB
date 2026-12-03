@@ -15,9 +15,12 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import uuid
 from typing import Any, Dict, List
 
 import pandas as pd
+import requests
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -579,7 +582,7 @@ def show_turing_lab_page(page_header, stat_card):
         hist_df = pd.DataFrame(hist_rows)
         st.dataframe(hist_df, use_container_width=True, hide_index=True, height=240)
 
-        ex1, ex2 = st.columns(2)
+        ex1, ex2, ex3 = st.columns(3)
         ex1.download_button(
             "Export Computation Trace (JSON)",
             data=json.dumps({"machine": base_tm.to_dict(), "input": input_str, "status": res["status"], "trace": hist_rows}, indent=2).encode("utf-8"),
@@ -594,6 +597,28 @@ def show_turing_lab_page(page_header, stat_card):
             mime="text/csv",
             use_container_width=True,
         )
+        if ex3.button("Send Trace → Video Studio", type="primary", use_container_width=True):
+            timeline = st.session_state.setdefault("nle_timeline", [])
+            # Sample up to 6 key configurations (always including C0 and final C_n)
+            pick_indices = list(range(len(history))) if len(history) <= 6 else sorted(
+                {0, len(history) - 1, *[int(round(i * (len(history) - 1) / 5)) for i in range(1, 5)]}
+            )
+            for idx in pick_indices:
+                h = history[idx]
+                timeline.append({
+                    "id": uuid.uuid4().hex[:6],
+                    "type": "motion_scene",
+                    "label": f"TM C{h['step']} ({h['state']})",
+                    "tag": f"STEP C{h['step']} • {h['status']}",
+                    "title": f"{base_tm.name}: {h['formal']}",
+                    "body": f"State: {h['state']} | Rule: {h.get('applied_rule') or 'Initial Configuration'} | Tape Space: {h['space_used']} cells.",
+                    "narration": f"Step {h['step']}. Machine is in state {h['state']}. {h.get('applied_rule') or 'Starting configuration.'}",
+                    "theme": "Blueprint Tech",
+                    "duration": 3.0,
+                    "transition": "Crossfade",
+                    "transition_dur": 0.5,
+                })
+            st.success(f"Sent {len(pick_indices)} Turing configuration scenes to **Video Studio → NLE Timeline**!")
 
     # =========================================================================
     # TAB 2: CONFIGURATION GRAPH (DTM) OR COMPUTATION TREE (NTM)
@@ -654,9 +679,49 @@ def show_turing_lab_page(page_header, stat_card):
             st.line_chart(bdf.set_index("Input Length (n)")[["1-Tape Steps O(n²)", "2-Tape Steps O(n)"]])
 
     # =========================================================================
-    # TAB 4: CUSTOM 7-TUPLE MACHINE DESIGNER
+    # TAB 4: CUSTOM 7-TUPLE MACHINE DESIGNER + OLLAMA GENERATOR
     # =========================================================================
     with tab_editor:
+        st.subheader("Generate Formal 7-Tuple TM from Plain English (Local Ollama)")
+        g1, g2, g3 = st.columns([2.6, 1.0, 1.0])
+        nl_spec = g1.text_input(
+            "Describe the Turing Machine",
+            placeholder="e.g. A deterministic TM that accepts binary strings with an even number of 1s",
+            key="tm_nl_spec",
+        )
+        nl_model = g2.selectbox("Ollama Model", ["mistral:latest", "llama3:latest", "qwen3:14b"], index=0, key="tm_nl_model")
+        with g3:
+            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            if st.button("Generate TM JSON", use_container_width=True, disabled=(not nl_spec.strip())):
+                prompt = (
+                    f"Design a formal single-tape DTM for: {nl_spec.strip()}.\n"
+                    "Return ONLY valid JSON with keys: name, description, machine_type ('DTM'), num_tapes (1), "
+                    "states (list), input_alphabet (list), tape_alphabet (list including '_'), blank ('_'), "
+                    "start_state, accept_state ('q_accept'), reject_state ('q_reject'), default_input, and "
+                    "transitions (list of {state, read, next_state, write, move} where move is 'L','R','S')."
+                )
+                with st.spinner(f"Generating formal 7-tuple machine with {nl_model}..."):
+                    try:
+                        resp = requests.post(
+                            "http://localhost:11434/api/chat",
+                            json={"model": nl_model, "messages": [{"role": "user", "content": prompt}], "stream": False},
+                            timeout=60,
+                        )
+                        resp.raise_for_status()
+                        txt = resp.json().get("message", {}).get("content", "")
+                        match = re.search(r"\{.*\}", txt, re.S)
+                        if not match:
+                            raise ValueError("Ollama did not return a JSON object.")
+                        gen_tm = TuringMachine.from_dict(json.loads(match.group(0)))
+                        st.session_state["tm_custom_override"] = gen_tm
+                        st.session_state["tm_input_str"] = gen_tm.default_input
+                        st.session_state["tm_run_sig"] = ""
+                        st.success(f"Generated & loaded: {gen_tm.name}")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Ollama TM generation failed: {exc}")
+
+        st.divider()
         st.subheader("Edit or Define Any Custom 7-Tuple Turing Machine (JSON)")
         raw_json = st.text_area(
             "Formal 7-Tuple JSON Definition",
