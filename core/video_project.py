@@ -268,6 +268,58 @@ def _normalize_clip_to_segment(
             src_path.with_suffix(".json").unlink(missing_ok=True)
         return probe_video(str(out_path))["duration"]
 
+    if ctype in ("code_typing", "metric_chart"):
+        from core.video_fx import render_code_typing_mp4, render_metric_chart_mp4
+
+        raw_dur = max(1.0, float(clip.get("duration", 4.0) or 4.0))
+        if ctype == "code_typing":
+            src_path = render_code_typing_mp4(
+                code_text=clip.get("code", "print('Hello Chandu AI Lab')"),
+                window_title=clip.get("window_title", "chandu_ai_lab.py"),
+                resolution=(width, height),
+                fps=fps,
+                duration_sec=raw_dur,
+            )
+        else:
+            src_path = render_metric_chart_mp4(
+                chart_title=clip.get("title", "Chandu AI Lab Metrics"),
+                metrics_spec=clip.get("metrics", "Brain:117, OLAP:64, GameLab:42, Video:31"),
+                resolution=(width, height),
+                fps=fps,
+                duration_sec=raw_dur,
+            )
+        try:
+            vf_parts = [f"fps={fps}", "format=yuv420p"]
+            if color_vf:
+                vf_parts.append(color_vf)
+            if has_vo:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-i", str(vo_path),
+                    "-map", "0:v:0", "-map", "1:a:0",
+                    "-vf", ",".join(vf_parts),
+                    "-af", f"aresample=44100,apad=whole_dur={raw_dur:.3f}",
+                    "-t", f"{raw_dur:.3f}",
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k",
+                    str(out_path),
+                ]
+            else:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(src_path),
+                    "-f", "lavfi", "-t", f"{raw_dur:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-vf", ",".join(vf_parts),
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    str(out_path),
+                ]
+            _run_ffmpeg(cmd)
+        finally:
+            src_path.unlink(missing_ok=True)
+        return probe_video(str(out_path))["duration"]
+
     # Video clip: trim + scale/pad + speed + reverse + color grading + audio normalize
     src = clip["path"]
     src_info = probe_video(src)
@@ -337,6 +389,7 @@ def render_timeline_project(
     auto_duck: bool = True,
     srt_content: str = "",
     caption_style: str = "Reels Gold Bold",
+    overlays: Optional[Dict[str, Any]] = None,
     progress_callback: Optional[Callable[[float, str], None]] = None,
 ) -> Dict[str, Any]:
     """
@@ -441,15 +494,39 @@ def render_timeline_project(
         else:
             shutil.copy2(stitched_path, mixed_path)
 
-        # 4. Optional Phase 2 Burned-in Subtitles / Kinetic Captions
+        # 4. Optional Phase 3 Overlays (Logo Watermark + Lower-Third)
+        overlaid_path = tmpdir / "overlaid.mp4"
+        ov = overlays or {}
+        if ov.get("logo_path") or (ov.get("lower_third_name") or "").strip():
+            from core.video_fx import apply_overlays_ffmpeg
+
+            if progress_callback:
+                progress_callback(0.89, "Applying Logo Watermark & Lower-Third overlays...")
+            apply_overlays_ffmpeg(
+                mixed_path,
+                overlaid_path,
+                width=width,
+                height=height,
+                logo_path=ov.get("logo_path"),
+                logo_corner=ov.get("logo_corner", "Top-Right"),
+                logo_width=int(ov.get("logo_width", 120) or 120),
+                logo_opacity=float(ov.get("logo_opacity", 0.85) or 0.85),
+                lower_third_name=ov.get("lower_third_name", ""),
+                lower_third_sub=ov.get("lower_third_sub", ""),
+                lower_third_duration=float(ov.get("lower_third_duration", 5.0) or 5.0),
+            )
+        else:
+            shutil.copy2(mixed_path, overlaid_path)
+
+        # 5. Optional Phase 2 Burned-in Subtitles / Kinetic Captions
         if srt_content and srt_content.strip():
             from core.video_audio import burn_subtitles_ffmpeg
 
             if progress_callback:
-                progress_callback(0.93, f"Burning '{caption_style}' captions into video...")
-            burn_subtitles_ffmpeg(mixed_path, srt_content, out_path, style_name=caption_style)
+                progress_callback(0.95, f"Burning '{caption_style}' captions into video...")
+            burn_subtitles_ffmpeg(overlaid_path, srt_content, out_path, style_name=caption_style)
         else:
-            shutil.copy2(mixed_path, out_path)
+            shutil.copy2(overlaid_path, out_path)
 
     if progress_callback:
         progress_callback(1.0, "Export complete!")

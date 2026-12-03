@@ -34,6 +34,14 @@ from core.video_engine import (
     list_generated_videos,
     render_mp4_video,
 )
+from core.video_fx import (
+    detect_best_video_encoder,
+    export_mp4_to_gif,
+    generate_ai_broll_image,
+    list_video_projects,
+    load_video_project,
+    save_video_project,
+)
 from core.video_project import (
     COLOR_PRESETS,
     MEDIA_CACHE_DIR,
@@ -65,8 +73,8 @@ def _save_temp_audio(uploaded_audio) -> str | None:
 def show_video_studio_page(page_header, stat_card):
     page_header(
         "Video",
-        "AI Video Studio & NLE Editor",
-        "Phase 1 & 2 NLE: Multi-Clip Timeline, Trim/Speed, xfade Transitions, Color LUTs, Offline AI Voiceover, Audio Ducking & Auto-Captions",
+        "AI Video Studio & Pro NLE Editor",
+        "Full 4-Phase Local NLE: Multi-Clip Timeline, xfade Transitions, Color LUTs, Offline Voiceover, Auto-Captions, Procedural Code/Chart Clips, Overlays, Save/Load Projects & GIF Export",
     )
 
     ffmpeg_ok = check_ffmpeg()
@@ -119,7 +127,32 @@ def show_video_studio_page(page_header, stat_card):
     # TAB 1: PHASE 1 NON-LINEAR VIDEO EDITOR (MULTI-CLIP TIMELINE)
     # =========================================================================
     with tab_nle:
-        st.subheader("1. Add Media to Timeline")
+        # Phase 4: Save & Reload Projects Bar
+        saved_projs = list_video_projects()
+        with st.expander(f"Project Save / Load (.ckvid.json) — {len(saved_projs)} saved", expanded=False):
+            p1, p2, p3, p4 = st.columns([1.6, 1.0, 1.6, 1.0])
+            save_name = p1.text_input("Project Name", value=st.session_state.get("nle_proj_title", "CK_Lab_Showcase"), key="proj_save_name")
+            with p2:
+                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                if st.button("Save Project", use_container_width=True, disabled=(not timeline)):
+                    p_out = save_video_project(
+                        save_name.strip() or "CK_Project",
+                        {"timeline": timeline, "srt": st.session_state.get("nle_srt_text", "")},
+                    )
+                    st.success(f"Saved `{p_out.name}`")
+            if saved_projs:
+                proj_opts = {f"{sp['name']} ({sp['clips']} clips)": sp["path"] for sp in saved_projs}
+                pick_proj = p3.selectbox("Saved Projects", list(proj_opts.keys()), key="proj_load_sel")
+                with p4:
+                    st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                    if st.button("Load Project", use_container_width=True):
+                        loaded = load_video_project(proj_opts[pick_proj])
+                        st.session_state.nle_timeline = loaded.get("timeline", [])
+                        st.session_state["nle_srt_text"] = loaded.get("srt", "")
+                        st.toast(f"Loaded project: {loaded.get('name', pick_proj)}")
+                        st.rerun()
+
+        st.subheader("1. Add Media & Procedural Clips to Timeline")
         add_c1, add_c2, add_c3 = st.columns(3)
 
         with add_c1:
@@ -185,6 +218,80 @@ def show_video_studio_page(page_header, stat_card):
                 })
                 st.toast(f"Added motion scene: {ms_title.strip()}")
                 st.rerun()
+
+        # Phase 3: Procedural Motion Scenes & Local AI B-Roll
+        with st.expander("Phase 3: Add Procedural Code Typing, Animated Chart, or Local AI B-Roll", expanded=False):
+            pc1, pc2, pc3 = st.columns(3)
+            with pc1:
+                st.markdown("**Animated Code Typing Clip**")
+                code_win = st.text_input("Window Title", value="chandu_ai_lab.py", key="p3_code_win")
+                code_body = st.text_area(
+                    "Code to Type",
+                    value="from core.olap_warehouse import OLAPCube\n\ncube = OLAPCube.from_warehouse()\nprint(cube.pivot('feature_name', 'memory_layer'))",
+                    height=85,
+                    key="p3_code_body",
+                )
+                if st.button("Add Code Typing Clip", use_container_width=True):
+                    timeline.append({
+                        "id": uuid.uuid4().hex[:6],
+                        "type": "code_typing",
+                        "label": f"Code: {code_win}",
+                        "window_title": code_win,
+                        "code": code_body,
+                        "duration": 4.0,
+                        "transition": "Crossfade",
+                        "transition_dur": 0.6,
+                    })
+                    st.toast("Added Animated Code Typing clip!")
+                    st.rerun()
+
+            with pc2:
+                st.markdown("**Animated Growing Bar Chart**")
+                ch_title = st.text_input("Chart Title", value="Chandu AI Lab Feature Usage", key="p3_ch_title")
+                ch_spec = st.text_area(
+                    "Label:Value pairs",
+                    value="Brain:117, OLAP 3D:64, Game Lab:42, Video:31",
+                    height=85,
+                    key="p3_ch_spec",
+                )
+                if st.button("Add Animated Chart Clip", use_container_width=True):
+                    timeline.append({
+                        "id": uuid.uuid4().hex[:6],
+                        "type": "metric_chart",
+                        "label": f"Chart: {ch_title[:18]}",
+                        "title": ch_title,
+                        "metrics": ch_spec,
+                        "duration": 3.5,
+                        "transition": "Crossfade",
+                        "transition_dur": 0.6,
+                    })
+                    st.toast("Added Animated Chart clip!")
+                    st.rerun()
+
+            with pc3:
+                st.markdown("**Local AI B-Roll (Automatic1111)**")
+                sd_url = st.text_input("A1111 URL", value="http://127.0.0.1:7860", key="p3_sd_url")
+                sd_prompt = st.text_area("B-Roll Image Prompt", placeholder="Futuristic dark gold AI command center, cinematic lighting, 4k", height=85, key="p3_sd_prompt")
+                if st.button("Generate AI B-Roll Clip", use_container_width=True, disabled=(not sd_prompt.strip())):
+                    with st.spinner("Generating AI B-Roll via Automatic1111..."):
+                        try:
+                            broll_p = generate_ai_broll_image(sd_prompt.strip(), sd_url=sd_url)
+                            thumb = extract_thumbnail(broll_p, "image")
+                            timeline.append({
+                                "id": uuid.uuid4().hex[:6],
+                                "type": "image",
+                                "label": f"B-Roll: {sd_prompt.strip()[:18]}",
+                                "path": broll_p,
+                                "thumb": thumb,
+                                "caption": "",
+                                "duration": 3.5,
+                                "transition": "Crossfade",
+                                "transition_dur": 0.6,
+                            })
+                            st.toast("Added AI B-Roll clip to timeline!")
+                            st.rerun()
+                        except Exception as exc:
+                            st.warning(f"A1111 B-Roll unavailable: {exc}")
 
         st.divider()
 
@@ -265,6 +372,18 @@ def show_video_studio_page(page_header, stat_card):
                         clip["duration"] = mc3.slider("Duration (s)", 1.5, 12.0, float(clip.get("duration", 3.0)), 0.5, key=f"mdur_{cid}")
                         clip["body"] = st.text_area("Body Text", value=clip.get("body", ""), height=60, key=f"mbdy_{cid}")
 
+                    elif clip["type"] == "code_typing":
+                        cc1, cc2 = st.columns([2, 1])
+                        clip["window_title"] = cc1.text_input("IDE Window Title", value=clip.get("window_title", "app.py"), key=f"cwin_{cid}")
+                        clip["duration"] = cc2.slider("Duration (s)", 2.0, 12.0, float(clip.get("duration", 4.0)), 0.5, key=f"cdur_{cid}")
+                        clip["code"] = st.text_area("Code", value=clip.get("code", ""), height=90, key=f"ccode_{cid}")
+
+                    elif clip["type"] == "metric_chart":
+                        ch1, ch2 = st.columns([2, 1])
+                        clip["title"] = ch1.text_input("Chart Title", value=clip.get("title", "Metrics"), key=f"chttl_{cid}")
+                        clip["duration"] = ch2.slider("Duration (s)", 2.0, 10.0, float(clip.get("duration", 3.5)), 0.5, key=f"chdur_{cid}")
+                        clip["metrics"] = st.text_input("Label:Value pairs", value=clip.get("metrics", ""), key=f"chmet_{cid}")
+
                     # Phase 2: Per-clip Voiceover Narration
                     clip["narration"] = st.text_input(
                         "Voiceover Script (optional — defaults to Body/Caption)",
@@ -299,9 +418,13 @@ def show_video_studio_page(page_header, stat_card):
 
             st.divider()
 
-            # --- PHASE 2: AI VOICEOVER & AUTO-CAPTIONS STUDIO ---
-            st.subheader("3. AI Voiceover & Auto-Captions (Phase 2)")
-            vo_tab, cap_tab = st.tabs(["Offline AI Voiceover (TTS)", "Auto-Captions & Subtitle Burn-in"])
+            # --- PHASE 2 & 3: AI VOICEOVER, AUTO-CAPTIONS & OVERLAYS ---
+            st.subheader("3. Voiceover, Auto-Captions & Branding Overlays")
+            vo_tab, cap_tab, ov_tab = st.tabs([
+                "Offline AI Voiceover (TTS)",
+                "Auto-Captions & Subtitle Burn-in",
+                "Logo Watermark & Lower-Third",
+            ])
 
             with vo_tab:
                 win_voices = list_windows_voices()
@@ -378,6 +501,18 @@ def show_video_studio_page(page_header, stat_card):
                         use_container_width=True,
                     )
 
+            with ov_tab:
+                o1, o2, o3, o4 = st.columns([1.6, 1.1, 0.9, 0.9])
+                logo_file = o1.file_uploader("Logo / Watermark PNG", type=["png", "jpg", "webp"], key="nle_logo_up")
+                logo_corner = o2.selectbox("Position", ["Top-Right", "Top-Left", "Bottom-Right", "Bottom-Left"], index=0)
+                logo_width = o3.slider("Width (px)", 60, 260, 120, 10)
+                logo_opacity = o4.slider("Opacity", 0.2, 1.0, 0.85, 0.05)
+
+                lt1, lt2, lt3 = st.columns([1.4, 1.8, 0.9])
+                lt_name = lt1.text_input("Lower-Third Name (optional)", placeholder="e.g. Chandrajit (CK Lab)", key="nle_lt_name")
+                lt_sub = lt2.text_input("Lower-Third Role / Subtitle", placeholder="e.g. Creator of Chandu AI Lab", key="nle_lt_sub")
+                lt_dur = lt3.slider("Show (sec)", 2.0, 12.0, 5.0, 0.5, key="nle_lt_dur")
+
             st.divider()
 
             # --- COLOR GRADING, AUDIO & EXPORT ---
@@ -410,6 +545,7 @@ def show_video_studio_page(page_header, stat_card):
             if do_export:
                 prog = st.progress(0.0, text="Starting NLE render...")
                 tmp_bgm = _save_temp_audio(bgm_file)
+                tmp_logo = _save_uploaded_media(logo_file, "logo") if logo_file is not None else None
                 grade_cfg = {
                     "preset": color_preset,
                     "brightness": brightness,
@@ -417,6 +553,15 @@ def show_video_studio_page(page_header, stat_card):
                     "saturation": saturation,
                     "sharpen": sharpen,
                     "vignette": vignette,
+                }
+                ov_cfg = {
+                    "logo_path": tmp_logo,
+                    "logo_corner": logo_corner,
+                    "logo_width": logo_width,
+                    "logo_opacity": logo_opacity,
+                    "lower_third_name": lt_name,
+                    "lower_third_sub": lt_sub,
+                    "lower_third_duration": lt_dur,
                 }
                 try:
                     meta = render_timeline_project(
@@ -430,6 +575,7 @@ def show_video_studio_page(page_header, stat_card):
                         auto_duck=auto_duck,
                         srt_content=srt_text if burn_captions else "",
                         caption_style=caption_style,
+                        overlays=ov_cfg,
                         progress_callback=lambda p, msg: prog.progress(min(1.0, p), text=msg),
                     )
                     st.session_state["vs_last_nle_video"] = meta
@@ -457,7 +603,8 @@ def show_video_studio_page(page_header, stat_card):
                 st.subheader("Exported NLE Video Preview")
                 vbytes = Path(last_nle["path"]).read_bytes()
                 st.video(vbytes)
-                st.download_button(
+                dl1, dl2 = st.columns(2)
+                dl1.download_button(
                     "Download Exported MP4",
                     data=vbytes,
                     file_name=last_nle["filename"],
@@ -465,6 +612,22 @@ def show_video_studio_page(page_header, stat_card):
                     type="primary",
                     use_container_width=True,
                 )
+                if dl2.button("Export as Animated GIF", use_container_width=True):
+                    with st.spinner("Generating palette-optimized GIF..."):
+                        try:
+                            gif_p = export_mp4_to_gif(last_nle["path"])
+                            st.session_state["vs_last_gif"] = str(gif_p)
+                        except Exception as exc:
+                            st.error(str(exc))
+                last_gif = st.session_state.get("vs_last_gif")
+                if last_gif and Path(last_gif).exists():
+                    st.download_button(
+                        "Download Animated GIF",
+                        data=Path(last_gif).read_bytes(),
+                        file_name=Path(last_gif).name,
+                        mime="image/gif",
+                        use_container_width=True,
+                    )
 
     # =========================================================================
     # TAB 2: AI STORYBOARD GENERATOR (CAN SEND DIRECTLY TO NLE TIMELINE!)

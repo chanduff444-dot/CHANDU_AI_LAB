@@ -15,6 +15,7 @@ from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
 from core.video_audio import build_srt_from_timeline, generate_tts_voiceover
 from core.video_engine import check_ffmpeg, render_mp4_video
+from core.video_fx import export_mp4_to_gif, load_video_project, save_video_project
 from core.video_project import render_timeline_project
 from core.voice_engine import _decode_wav_bytes, _resample_linear
 
@@ -29,6 +30,7 @@ class TestChanduCore(unittest.TestCase):
             "core/pdf_report.py",
             "core/video_audio.py",
             "core/video_engine.py",
+            "core/video_fx.py",
             "core/video_project.py",
             "core/voice_engine.py",
             "pages/brain.py",
@@ -194,6 +196,57 @@ class TestChanduCore(unittest.TestCase):
             out_path.with_suffix(".json").unlink(missing_ok=True)
             if vo_path and os.path.exists(vo_path):
                 os.remove(vo_path)
+
+    def test_video_phase3_and_4_procedural_overlays_project_and_gif(self):
+        if not check_ffmpeg():
+            self.skipTest("ffmpeg not installed")
+        clips = [
+            {
+                "id": "p3c1",
+                "type": "code_typing",
+                "label": "Code Demo",
+                "window_title": "olap.py",
+                "code": "cube = OLAPCube.from_warehouse()\nprint(cube.pivot('feature_name', 'memory_layer'))",
+                "duration": 1.2,
+                "transition": "Crossfade",
+                "transition_dur": 0.3,
+            },
+            {
+                "id": "p3c2",
+                "type": "metric_chart",
+                "label": "Metrics",
+                "title": "CK Lab Usage",
+                "metrics": "Brain:117, OLAP:64, Video:31",
+                "duration": 1.2,
+                "transition": "None (Hard Cut)",
+                "transition_dur": 0.3,
+            },
+        ]
+        proj_path = save_video_project("unit-test-proj", {"timeline": clips})
+        loaded = load_video_project(str(proj_path))
+        self.assertEqual(len(loaded["timeline"]), 2)
+
+        meta = render_timeline_project(
+            clips=loaded["timeline"],
+            title="nle-phase34-test",
+            resolution=(640, 360),
+            fps=12,
+            overlays={"lower_third_name": "Chandu", "lower_third_sub": "CK Lab Creator", "lower_third_duration": 2.0},
+        )
+        out_path = Path(meta["path"])
+        gif_path = None
+        try:
+            self.assertTrue(out_path.exists())
+            self.assertIn(b"ftyp", out_path.read_bytes()[:32])
+            gif_path = export_mp4_to_gif(str(out_path), fps=8, width=320)
+            self.assertTrue(gif_path.exists())
+            self.assertTrue(gif_path.read_bytes().startswith(b"GIF89a"))
+        finally:
+            out_path.unlink(missing_ok=True)
+            out_path.with_suffix(".json").unlink(missing_ok=True)
+            if gif_path:
+                gif_path.unlink(missing_ok=True)
+            proj_path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
