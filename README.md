@@ -23,6 +23,7 @@ Every interaction is logged. Every session makes the system smarter about *you*.
 | 🧪 **Experiments** | Log, compare and analyze ML model runs with accuracy/loss tracking |
 | 📊 **Dashboard** | Live cognitive performance scores — CSI, Depth, Balance, Ownership |
 | 🧊 **OLAP Warehouse** | Star Schema SQLite Data Warehouse, live process telemetry & animated 3D OLAP Cube (Roll-up, Drill-down, Slice, Dice, Pivot) |
+| 🎬 **Video Studio** | Generate real HD MP4 videos locally from text prompts (Ollama storyboard + motion graphics) or images (Ken Burns pan/zoom + audio muxing) |
 | **NC Neocortex** | Offline multimodal concept explainer with text, visual, narration, and HTML export |
 | ⚛️ **Physics** | Physics problem solver and explainer module |
 | 🎮 **Game Lab** | Train Q-Learning and DQN agents — watch them learn in real time |
@@ -364,6 +365,7 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Export experiment results as PDF report (`core/pdf_report.py` + `pages/experiments.py`)
 - [x] Multi-agent builder debate mode — Architect vs Critic → Judge (`pages/builder.py`)
 - [x] Voice input integration across Brain & Neocortex (`st.audio_input` + local Whisper)
+- [x] AI Video Studio — local HD MP4 generation from text prompts or images (`core/video_engine.py` + `pages/video_studio.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
 
 ---

@@ -7,10 +7,13 @@ import tempfile
 import unittest
 import wave
 
+from pathlib import Path
+
 import numpy as np
 
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
+from core.video_engine import check_ffmpeg, render_mp4_video
 from core.voice_engine import _decode_wav_bytes, _resample_linear
 
 
@@ -22,11 +25,13 @@ class TestChanduCore(unittest.TestCase):
             "neocortex_page.py",
             "core/olap_warehouse.py",
             "core/pdf_report.py",
+            "core/video_engine.py",
             "core/voice_engine.py",
             "pages/brain.py",
             "pages/builder.py",
             "pages/experiments.py",
             "pages/olap_warehouse.py",
+            "pages/video_studio.py",
         ]
         for path in files:
             py_compile.compile(path, doraise=True)
@@ -69,6 +74,30 @@ class TestChanduCore(unittest.TestCase):
                 self.assertFalse(pv.empty)
                 grid = cube.build_3d_cube_grid("feature_name", "memory_layer", "month_label")
                 self.assertIn("cells", grid)
+
+    def test_video_mp4_rendering(self):
+        if not check_ffmpeg():
+            self.skipTest("ffmpeg not installed")
+        scenes = [
+            {"tag": "INTRO", "title": "Chandu Video Test", "body": "Testing real local H.264 MP4 generation."},
+            {"tag": "DONE", "title": "Verified", "body": "Rendered with PIL + NumPy + FFmpeg."},
+        ]
+        meta = render_mp4_video(
+            scenes=scenes,
+            title="unit-test-video",
+            resolution=(640, 360),
+            fps=12,
+            seconds_per_scene=1.0,
+        )
+        out_path = Path(meta["path"])
+        try:
+            self.assertTrue(out_path.exists())
+            header = out_path.read_bytes()[:32]
+            self.assertIn(b"ftyp", header)
+            self.assertGreater(meta["size_kb"], 5.0)
+        finally:
+            out_path.unlink(missing_ok=True)
+            out_path.with_suffix(".json").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

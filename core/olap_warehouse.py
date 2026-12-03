@@ -59,6 +59,7 @@ FEATURE_CATEGORY_MAP: Dict[str, str] = {
     "Game Lab": "Simulations & Labs",
     "Neural Network Visualiser": "Simulations & Labs",
     "Experiments": "Simulations & Labs",
+    "Video Studio": "Simulations & Labs",
     "Tool System": "DevOps & Tools",
     "GitHub": "DevOps & Tools",
     "Dashboard": "Analytics & System",
@@ -78,6 +79,7 @@ FEATURE_DEFAULT_MEMORY_LAYER: Dict[str, str] = {
     "Game Lab": "RL Model Store",
     "Neural Network Visualiser": "Model Cache",
     "Experiments": "Simulation State",
+    "Video Studio": "Media & Video Store",
     "Tool System": "File & Tool Data",
     "GitHub": "File & Tool Data",
     "Dashboard": "Analytics Logs",
@@ -96,6 +98,7 @@ MEMORY_TIER_MAP: Dict[str, str] = {
     "Simulation State": "Working Memory",
     "Analytics Logs": "Operational Logs",
     "OLAP Warehouse": "Analytical Warehouse",
+    "Media & Video Store": "Workspace Storage",
 }
 
 TIME_HIERARCHY: List[str] = ["year", "quarter", "month_label", "date", "hour_label"]
