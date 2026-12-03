@@ -14,6 +14,7 @@ import numpy as np
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
 from core.video_engine import check_ffmpeg, render_mp4_video
+from core.video_project import render_timeline_project
 from core.voice_engine import _decode_wav_bytes, _resample_linear
 
 
@@ -26,6 +27,7 @@ class TestChanduCore(unittest.TestCase):
             "core/olap_warehouse.py",
             "core/pdf_report.py",
             "core/video_engine.py",
+            "core/video_project.py",
             "core/voice_engine.py",
             "pages/brain.py",
             "pages/builder.py",
@@ -95,6 +97,51 @@ class TestChanduCore(unittest.TestCase):
             header = out_path.read_bytes()[:32]
             self.assertIn(b"ftyp", header)
             self.assertGreater(meta["size_kb"], 5.0)
+        finally:
+            out_path.unlink(missing_ok=True)
+            out_path.with_suffix(".json").unlink(missing_ok=True)
+
+    def test_nle_timeline_xfade_and_color_grading(self):
+        if not check_ffmpeg():
+            self.skipTest("ffmpeg not installed")
+        clips = [
+            {
+                "id": "c1",
+                "type": "motion_scene",
+                "label": "Intro",
+                "tag": "INTRO",
+                "title": "CK Lab NLE",
+                "body": "Testing multi-clip xfade transitions.",
+                "theme": "Chandu Gold Dark",
+                "duration": 1.2,
+                "transition": "Crossfade",
+                "transition_dur": 0.4,
+            },
+            {
+                "id": "c2",
+                "type": "motion_scene",
+                "label": "Outro",
+                "tag": "OUTRO",
+                "title": "Color Graded",
+                "body": "Chandu Gold LUT + Vignette verified.",
+                "theme": "Cyber Neon",
+                "duration": 1.2,
+                "transition": "None (Hard Cut)",
+                "transition_dur": 0.4,
+            },
+        ]
+        meta = render_timeline_project(
+            clips=clips,
+            title="nle-phase1-test",
+            resolution=(640, 360),
+            fps=12,
+            color_grade={"preset": "Chandu Gold", "brightness": 0.02, "contrast": 1.05, "saturation": 1.1, "vignette": True},
+        )
+        out_path = Path(meta["path"])
+        try:
+            self.assertTrue(out_path.exists())
+            self.assertIn(b"ftyp", out_path.read_bytes()[:32])
+            self.assertGreater(meta["duration_sec"], 1.5)
         finally:
             out_path.unlink(missing_ok=True)
             out_path.with_suffix(".json").unlink(missing_ok=True)

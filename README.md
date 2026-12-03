@@ -365,8 +365,13 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Export experiment results as PDF report (`core/pdf_report.py` + `pages/experiments.py`)
 - [x] Multi-agent builder debate mode — Architect vs Critic → Judge (`pages/builder.py`)
 - [x] Voice input integration across Brain & Neocortex (`st.audio_input` + local Whisper)
-- [x] AI Video Studio — local HD MP4 generation from text prompts or images (`core/video_engine.py` + `pages/video_studio.py`)
+- [x] Video Studio Phase 1: Non-Linear Video Editor (NLE) — Multi-Clip Timeline, Trim/Speed/Reverse, FFmpeg `xfade` Transitions, Color Grading LUTs & Music Mix (`core/video_project.py` + `pages/video_studio.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
+
+### Video Studio Upcoming Phases
+- [ ] Video Studio Phase 2: Offline AI Voiceover (Piper/Kokoro/Windows SAPI), Multi-Track Audio Ducking & Whisper Auto-Captions Burn-in
+- [ ] Video Studio Phase 3: Per-Scene AI B-Roll (A1111/ComfyUI), Procedural Code/Chart Scenes, Logo Watermarks & Lower-Thirds
+- [ ] Video Studio Phase 4: Save/Reload Projects (`.ckvid.json`), GPU `h264_nvenc` Hardware Encoding & GIF Export
 
 ---
 
