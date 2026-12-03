@@ -27,6 +27,7 @@ Every interaction is logged. Every session makes the system smarter about *you*.
 | 🧊 **OLAP Warehouse** | Star Schema SQLite Data Warehouse, live process telemetry & animated 3D OLAP Cube (Roll-up, Drill-down, Slice, Dice, Pivot) |
 | 🎬 **Video Studio** | Generate real HD MP4 videos locally from text prompts (Ollama storyboard + motion graphics) or images (Ken Burns pan/zoom + audio muxing) |
 | ⚙️ **Turing Machine Lab** | Research-grade explorer for DTM, NTM (BFS Computation Tree), and Multi-Tape TMs with 4 synchronized views, cycle detection & O(n²) vs O(n) benchmarks |
+| 🔬 **Automata Workbench** | Compiler & Automata suite: Regex → ε-NFA → DFA → Minimized DFA, Pushdown Automata (animated LIFO stack), CFG Parse Trees & FIRST/FOLLOW sets |
 | **NC Neocortex** | Offline multimodal concept explainer with text, visual, narration, and HTML export |
 | ⚛️ **Physics** | Physics problem solver and explainer module |
 | 🎮 **Game Lab** | Train Q-Learning and DQN agents — watch them learn in real time |
@@ -387,6 +388,7 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Video Studio Phase 4: Save/Reload Projects (`.ckvid.json`), NVIDIA `h264_nvenc` Detection & Palette-Optimized Animated GIF Export (`core/video_fx.py`)
 - [x] Video Studio Phase 5: Built-in Windows Screen Recorder (`gdigrab`), Word-by-Word Gold Karaoke `.ASS` Captions, Picture-in-Picture / Split-Screen & ComfyUI Connector (`core/video_audio.py` + `core/video_fx.py`)
 - [x] Turing Machine Lab: Formal 7-Tuple DTM, NTM (BFS Computation Tree) & Multi-Tape Explorer with 4 Synchronized Views, Cycle Detection, Trace Validator & Complexity Benchmark (`core/turing_engine.py`, `core/turing_presets.py`, `pages/turing_lab.py`)
+- [x] Compiler & Automata Workbench: Regex → ε-NFA → DFA → Minimized DFA, Pushdown Automata (Animated Stack), CFG Parse Trees & FIRST/FOLLOW Sets (`core/automata_engine.py`, `pages/automata_workbench.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
 
 ---

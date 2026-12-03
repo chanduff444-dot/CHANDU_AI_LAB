@@ -11,6 +11,18 @@ from pathlib import Path
 
 import numpy as np
 
+from core.automata_engine import (
+    CFG_PRESETS,
+    build_pda_presets,
+    compute_first_follow,
+    minimize_dfa,
+    nfa_to_dfa,
+    parse_cfg_text,
+    parse_cfg_tree,
+    regex_to_nfa,
+    run_pda,
+    simulate_dfa,
+)
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
 from core.turing_engine import TuringMachine, run_deterministic, run_nondeterministic
@@ -28,6 +40,7 @@ class TestChanduCore(unittest.TestCase):
             "lab_app.py",
             "style.py",
             "neocortex_page.py",
+            "core/automata_engine.py",
             "core/olap_warehouse.py",
             "core/pdf_report.py",
             "core/turing_engine.py",
@@ -37,6 +50,7 @@ class TestChanduCore(unittest.TestCase):
             "core/video_fx.py",
             "core/video_project.py",
             "core/voice_engine.py",
+            "pages/automata_workbench.py",
             "pages/brain.py",
             "pages/builder.py",
             "pages/experiments.py",
@@ -348,6 +362,37 @@ class TestChanduCore(unittest.TestCase):
         # 6. 7-Tuple JSON Round-trip
         rebuilt = TuringMachine.from_dict(inc.to_dict())
         self.assertEqual(run_deterministic(rebuilt, "1011")["output"], "1100")
+
+    def test_compiler_and_automata_workbench(self):
+        # 1. Regex -> NFA -> DFA -> Minimized DFA
+        nfa = regex_to_nfa("(a|b)*abb")
+        dfa = nfa_to_dfa(nfa)
+        mdfa = minimize_dfa(dfa)
+        self.assertLessEqual(len(mdfa["states"]), len(dfa["states"]))
+        self.assertTrue(simulate_dfa(mdfa, "aabb")["accepted"])
+        self.assertTrue(simulate_dfa(mdfa, "babb")["accepted"])
+        self.assertFalse(simulate_dfa(mdfa, "aba")["accepted"])
+        self.assertFalse(simulate_dfa(mdfa, "ab")["accepted"])
+
+        # 2. Pushdown Automata (PDA)
+        pdas = build_pda_presets()
+        self.assertTrue(run_pda(pdas["PDA: aⁿbⁿ Recognizer"], "aabb")["accepted"])
+        self.assertFalse(run_pda(pdas["PDA: aⁿbⁿ Recognizer"], "aab")["accepted"])
+        self.assertTrue(run_pda(pdas["PDA: Balanced Parentheses"], "(()())")["accepted"])
+        self.assertFalse(run_pda(pdas["PDA: Balanced Parentheses"], "(()")["accepted"])
+        self.assertTrue(run_pda(pdas["PDA: Even Palindrome wwᴿ (Nondeterministic)"], "abba")["accepted"])
+
+        # 3. CFG Parse Tree & FIRST/FOLLOW sets
+        arith = CFG_PRESETS["Arithmetic Expressions (E -> E+T | T)"]
+        prods, nts, _ = parse_cfg_text(arith["grammar"])
+        first, follow = compute_first_follow(prods, arith["start"])
+        self.assertEqual(first["E"], {"(", "id"})
+        self.assertEqual(follow["E"], {"$", ")"})
+        parsed = parse_cfg_tree(prods, arith["start"], arith["input"].split())
+        self.assertIsNotNone(parsed)
+        tree, deriv = parsed
+        self.assertEqual(tree["label"], "E")
+        self.assertGreater(len(deriv), 3)
 
 
 if __name__ == "__main__":

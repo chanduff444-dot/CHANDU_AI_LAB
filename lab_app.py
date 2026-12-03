@@ -9,6 +9,7 @@ from core.olap_warehouse import log_feature_access
 from core.orchestrator import MasterOrchestrator
 from core.project_engine import load_project
 from core.skill_map import load_skills
+from pages.automata_workbench import show_automata_workbench_page
 from pages.brain import show_brain_page
 from pages.builder import show_builder_page
 from pages.dashboard import show_dashboard_page
@@ -169,6 +170,7 @@ with st.sidebar:
             "OLAP Warehouse",
             "Video Studio",
             "Turing Machine Lab",
+            "Automata Workbench",
             "Neocortex",
             "Physics",
             "Game Lab",
@@ -232,6 +234,8 @@ elif page_name == "Video Studio":
     show_video_studio_page(page_header, stat_card)
 elif page_name == "Turing Machine Lab":
     show_turing_lab_page(page_header, stat_card)
+elif page_name == "Automata Workbench":
+    show_automata_workbench_page(page_header, stat_card)
 elif page_name == "Neocortex":
     show_neocortex_page(page_header, MODEL_MAP)
 elif page_name == "Physics":
