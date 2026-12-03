@@ -13,6 +13,8 @@ import numpy as np
 
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.pdf_report import build_experiments_pdf
+from core.turing_engine import TuringMachine, run_deterministic, run_nondeterministic
+from core.turing_presets import build_presets
 from core.video_audio import build_srt_from_timeline, generate_tts_voiceover
 from core.video_engine import check_ffmpeg, render_mp4_video
 from core.video_fx import export_mp4_to_gif, load_video_project, save_video_project
@@ -28,6 +30,8 @@ class TestChanduCore(unittest.TestCase):
             "neocortex_page.py",
             "core/olap_warehouse.py",
             "core/pdf_report.py",
+            "core/turing_engine.py",
+            "core/turing_presets.py",
             "core/video_audio.py",
             "core/video_engine.py",
             "core/video_fx.py",
@@ -37,6 +41,7 @@ class TestChanduCore(unittest.TestCase):
             "pages/builder.py",
             "pages/experiments.py",
             "pages/olap_warehouse.py",
+            "pages/turing_lab.py",
             "pages/video_studio.py",
         ]
         for path in files:
@@ -292,6 +297,57 @@ class TestChanduCore(unittest.TestCase):
             out_path.with_suffix(".json").unlink(missing_ok=True)
             pip_src.unlink(missing_ok=True)
             pip_src.with_suffix(".json").unlink(missing_ok=True)
+
+    def test_turing_machine_validation_experiments(self):
+        presets = build_presets()
+
+        # 1. Correctness & Trace Validation: Binary Increment
+        inc = presets["DTM: Binary Increment (x + 1)"]
+        r_inc = run_deterministic(inc, "1011")
+        self.assertEqual(r_inc["status"], "ACCEPT")
+        self.assertEqual(r_inc["output"], "1100")
+        self.assertTrue(r_inc["trace_valid"])
+
+        r_inc2 = run_deterministic(inc, "111")
+        self.assertEqual(r_inc2["status"], "ACCEPT")
+        self.assertEqual(r_inc2["output"], "1000")
+
+        # 2. Correctness: Balanced 0^n 1^n
+        bal = presets["DTM: Balanced 0ⁿ1ⁿ Recognizer"]
+        self.assertEqual(run_deterministic(bal, "0011")["status"], "ACCEPT")
+        self.assertEqual(run_deterministic(bal, "001")["status"], "REJECT")
+
+        # 3. Formal Loop / Cycle Detection
+        loop_tm = presets["DTM: Infinite Loop (Cycle Detector Demo)"]
+        r_loop = run_deterministic(loop_tm, "01", max_steps=50)
+        self.assertEqual(r_loop["status"], "LOOP")
+        self.assertTrue(r_loop["loop_detected"])
+        self.assertTrue(r_loop["trace_valid"])
+
+        # 4. Nondeterminism (NTM BFS Computation Tree)
+        ntm = presets["NTM: Substring '101' Recognizer"]
+        r_ntm_ok = run_nondeterministic(ntm, "1101")
+        self.assertEqual(r_ntm_ok["status"], "ACCEPT")
+        self.assertGreaterEqual(r_ntm_ok["max_branching_factor"], 2)
+        r_ntm_no = run_nondeterministic(ntm, "1100")
+        self.assertEqual(r_ntm_no["status"], "REJECT")
+
+        # 5. Multi-Tape Equivalence & Empirical Speedup (O(n) vs O(n^2))
+        pal1 = presets["DTM: Palindrome Checker (1-Tape)"]
+        pal2 = presets["2-Tape TM: Palindrome Checker (O(n))"]
+        w_long = "ababaababa"
+        r1 = run_deterministic(pal1, w_long, max_steps=500)
+        r2 = run_deterministic(pal2, w_long, max_steps=500)
+        self.assertEqual(r1["status"], "ACCEPT")
+        self.assertEqual(r2["status"], "ACCEPT")
+        self.assertTrue(r1["trace_valid"])
+        self.assertTrue(r2["trace_valid"])
+        self.assertLess(r2["steps"], r1["steps"])
+        self.assertEqual(run_deterministic(pal2, "abab")["status"], "REJECT")
+
+        # 6. 7-Tuple JSON Round-trip
+        rebuilt = TuringMachine.from_dict(inc.to_dict())
+        self.assertEqual(run_deterministic(rebuilt, "1011")["output"], "1100")
 
 
 if __name__ == "__main__":
