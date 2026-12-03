@@ -24,6 +24,7 @@ Every interaction is logged. Every session makes the system smarter about *you*.
 | 📚 **Knowledge** | Upload PDFs to expand the system's memory via vector embeddings |
 | 🧪 **Experiments** | Log, compare and analyze ML model runs with accuracy/loss tracking |
 | 📊 **Dashboard** | Live cognitive performance scores — CSI, Depth, Balance, Ownership |
+| ⚡ **AI Operations Hub** | Hardware-adaptive parallel DAG task orchestrator, multi-model Ollama fan-out, live Mission Control, SVG Gantt timeline & persistent SQLite history |
 | 🧊 **OLAP Warehouse** | Star Schema SQLite Data Warehouse, live process telemetry & animated 3D OLAP Cube (Roll-up, Drill-down, Slice, Dice, Pivot) |
 | 🎬 **Video Studio** | Generate real HD MP4 videos locally from text prompts (Ollama storyboard + motion graphics) or images (Ken Burns pan/zoom + audio muxing) |
 | ⚙️ **Turing Machine Lab** | Research-grade explorer for DTM, NTM (BFS Computation Tree), and Multi-Tape TMs with 4 synchronized views, cycle detection & O(n²) vs O(n) benchmarks |
@@ -389,6 +390,7 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Video Studio Phase 5: Built-in Windows Screen Recorder (`gdigrab`), Word-by-Word Gold Karaoke `.ASS` Captions, Picture-in-Picture / Split-Screen & ComfyUI Connector (`core/video_audio.py` + `core/video_fx.py`)
 - [x] Turing Machine Lab: Formal 7-Tuple DTM, NTM (BFS Computation Tree) & Multi-Tape Explorer with 4 Synchronized Views, Cycle Detection, Trace Validator & Complexity Benchmark (`core/turing_engine.py`, `core/turing_presets.py`, `pages/turing_lab.py`)
 - [x] Compiler & Automata Workbench: Regex → ε-NFA → DFA → Minimized DFA, Pushdown Automata (Animated Stack), CFG Parse Trees & FIRST/FOLLOW Sets (`core/automata_engine.py`, `pages/automata_workbench.py`)
+- [x] AI Operations Hub: Hardware-Adaptive Parallel DAG Orchestrator, Auto-Discovered Multi-Model Ollama Fan-Out, Live Mission Control, SVG Worker Gantt Timeline & Persistent SQLite History (`core/ops_hub.py`, `pages/ops_hub.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
 
 ---

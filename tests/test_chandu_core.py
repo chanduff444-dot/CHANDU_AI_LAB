@@ -4,6 +4,7 @@ import io
 import os
 import py_compile
 import tempfile
+import time
 import unittest
 import wave
 
@@ -24,6 +25,7 @@ from core.automata_engine import (
     simulate_dfa,
 )
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
+from core.ops_hub import AIOperationsHub, get_system_telemetry
 from core.pdf_report import build_experiments_pdf
 from core.turing_engine import TuringMachine, run_deterministic, run_nondeterministic
 from core.turing_presets import build_presets
@@ -42,6 +44,7 @@ class TestChanduCore(unittest.TestCase):
             "neocortex_page.py",
             "core/automata_engine.py",
             "core/olap_warehouse.py",
+            "core/ops_hub.py",
             "core/pdf_report.py",
             "core/turing_engine.py",
             "core/turing_presets.py",
@@ -55,6 +58,7 @@ class TestChanduCore(unittest.TestCase):
             "pages/builder.py",
             "pages/experiments.py",
             "pages/olap_warehouse.py",
+            "pages/ops_hub.py",
             "pages/turing_lab.py",
             "pages/video_studio.py",
         ]
@@ -393,6 +397,42 @@ class TestChanduCore(unittest.TestCase):
         tree, deriv = parsed
         self.assertEqual(tree["label"], "E")
         self.assertGreater(len(deriv), 3)
+
+    def test_ai_operations_hub_parallel_dag_and_persistence(self):
+        tel = get_system_telemetry()
+        self.assertGreaterEqual(tel["recommended_workers"], 1)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_p = Path(tmpdir) / "test_ops.db"
+            hub = AIOperationsHub(max_workers=4, db_path=db_p)
+            hub.adaptive_mode = False
+
+            # Stage 1: two real tasks in parallel
+            t1 = hub.submit_task("Regex Compile", "automata_compile", {"regex": "(a|b)*abb", "test_str": "aabb"}, priority="HIGH")
+            t2 = hub.submit_task("Turing Bench", "turing_benchmark", {"max_half_len": 4}, priority="HIGH")
+            # Stage 2: depends on BOTH Stage 1 tasks
+            t3 = hub.submit_task("System Audit", "system_audit", priority="NORMAL", depends_on=[t1.task_id, t2.task_id])
+
+            deadline = time.time() + 10.0
+            while time.time() < deadline:
+                if all(hub.tasks[tid].status == "DONE" for tid in (t1.task_id, t2.task_id, t3.task_id)):
+                    break
+                time.sleep(0.05)
+
+            self.assertEqual(hub.tasks[t1.task_id].status, "DONE")
+            self.assertEqual(hub.tasks[t2.task_id].status, "DONE")
+            self.assertEqual(hub.tasks[t3.task_id].status, "DONE")
+            # Verify DAG ordering: t3 started after t1 & t2 finished
+            self.assertGreaterEqual(hub.tasks[t3.task_id].started_at, hub.tasks[t1.task_id].finished_at - 0.05)
+            self.assertGreaterEqual(hub.tasks[t3.task_id].started_at, hub.tasks[t2.task_id].finished_at - 0.05)
+            self.assertTrue(hub.tasks[t1.task_id].result["accepted"])
+
+            # Verify SQLite persistence across restart
+            hub._pool.shutdown(wait=True)
+            hub2 = AIOperationsHub(max_workers=2, db_path=db_p)
+            self.assertIn(t3.task_id, hub2.tasks)
+            self.assertEqual(hub2.tasks[t3.task_id].status, "DONE")
+            hub2._pool.shutdown(wait=True)
 
 
 if __name__ == "__main__":

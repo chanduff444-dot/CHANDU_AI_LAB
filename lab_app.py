@@ -16,6 +16,7 @@ from pages.dashboard import show_dashboard_page
 from pages.experiments import show_experiments_page
 from pages.knowledge import show_knowledge_page
 from pages.olap_warehouse import show_olap_warehouse_page
+from pages.ops_hub import show_ops_hub_page
 from pages.turing_lab import show_turing_lab_page
 from pages.video_studio import show_video_studio_page
 from style import apply_theme, page_header, stat_card
@@ -167,6 +168,7 @@ with st.sidebar:
             "Knowledge",
             "Experiments",
             "Dashboard",
+            "AI Operations Hub",
             "OLAP Warehouse",
             "Video Studio",
             "Turing Machine Lab",
@@ -228,6 +230,8 @@ elif page_name == "Experiments":
     show_experiments_page(page_header)
 elif page_name == "Dashboard":
     show_dashboard_page(page_header, stat_card)
+elif page_name == "AI Operations Hub":
+    show_ops_hub_page(page_header, stat_card)
 elif page_name == "OLAP Warehouse":
     show_olap_warehouse_page(page_header, stat_card)
 elif page_name == "Video Studio":

@@ -67,6 +67,7 @@ FEATURE_CATEGORY_MAP: Dict[str, str] = {
     "Dashboard": "Analytics & System",
     "System Dashboard": "Analytics & System",
     "OLAP Warehouse": "Analytics & System",
+    "AI Operations Hub": "Analytics & System",
     "System Setup": "Analytics & System",
 }
 
@@ -89,6 +90,7 @@ FEATURE_DEFAULT_MEMORY_LAYER: Dict[str, str] = {
     "Dashboard": "Analytics Logs",
     "System Dashboard": "Analytics Logs",
     "OLAP Warehouse": "OLAP Warehouse",
+    "AI Operations Hub": "Analytics Logs",
     "System Setup": "Analytics Logs",
 }
 
