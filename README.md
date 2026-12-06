@@ -391,6 +391,7 @@ Compare accuracy/loss curves, see best performers, run AI analysis on your resul
 - [x] Turing Machine Lab: Formal 7-Tuple DTM, NTM (BFS Computation Tree) & Multi-Tape Explorer with 4 Synchronized Views, Cycle Detection, Trace Validator & Complexity Benchmark (`core/turing_engine.py`, `core/turing_presets.py`, `pages/turing_lab.py`)
 - [x] Compiler & Automata Workbench: Regex → ε-NFA → DFA → Minimized DFA, Pushdown Automata (Animated Stack), CFG Parse Trees & FIRST/FOLLOW Sets (`core/automata_engine.py`, `pages/automata_workbench.py`)
 - [x] AI Operations Hub: Hardware-Adaptive Parallel DAG Orchestrator, Auto-Discovered Multi-Model Ollama Fan-Out, Live Mission Control, SVG Worker Gantt Timeline & Persistent SQLite History (`core/ops_hub.py`, `pages/ops_hub.py`)
+- [x] AWSMD-Inspired Atmospheric Dark UI Redesign: Editorial Bento Home Launchpad, Grouped OS Sidebar Dock, Capsule Controls & Glass Cards (`style.py`, `pages/home.py`, `lab_app.py`)
 - [x] Automated unit test suite (`tests/test_chandu_core.py`)
 
 ---

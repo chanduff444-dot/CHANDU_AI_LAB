@@ -57,6 +57,7 @@ class TestChanduCore(unittest.TestCase):
             "pages/brain.py",
             "pages/builder.py",
             "pages/experiments.py",
+            "pages/home.py",
             "pages/olap_warehouse.py",
             "pages/ops_hub.py",
             "pages/turing_lab.py",
