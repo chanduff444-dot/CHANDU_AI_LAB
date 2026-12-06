@@ -88,6 +88,82 @@ def _load_icon_b64() -> str:
     return base64.b64encode(p.read_bytes()).decode("ascii")
 
 
+def _module_anim_badge(page_key: str) -> str:
+    """Return a unique, 60fps pure-CSS animated mini-visual tailored to each module."""
+    if page_key == "Brain":
+        inner = '<span style="width:11px;height:11px;border-radius:50%;background:#2563eb;animation:ckPulseRing 1.8s infinite;"></span>'
+    elif page_key == "Builder":
+        inner = (
+            '<div style="display:flex;flex-direction:column;gap:3px;width:20px;">'
+            '<span style="height:4px;border-radius:2px;background:#0b1528;animation:ckParallelBar 1.8s ease-in-out infinite;"></span>'
+            '<span style="height:4px;border-radius:2px;background:#2563eb;animation:ckParallelBar 1.8s ease-in-out 0.6s infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "Knowledge":
+        inner = (
+            '<div style="display:flex;flex-direction:column;gap:2px;animation:ckFloatSlow 2.6s ease-in-out infinite;">'
+            '<span style="width:16px;height:3px;background:#2563eb;border-radius:2px;"></span>'
+            '<span style="width:16px;height:3px;background:#60a5fa;border-radius:2px;"></span>'
+            '<span style="width:16px;height:3px;background:#0b1528;border-radius:2px;"></span>'
+            '</div>'
+        )
+    elif page_key == "Neocortex":
+        inner = '<div style="width:18px;height:18px;border:2px solid #93c5fd;border-top-color:#2563eb;border-radius:50%;animation:ckSpinSlow 3s linear infinite;"></div>'
+    elif page_key == "AI Operations Hub":
+        inner = (
+            '<div style="display:flex;flex-direction:column;gap:2.5px;width:22px;">'
+            '<span style="height:3px;border-radius:2px;background:#2563eb;animation:ckParallelBar 1.4s ease-in-out infinite;"></span>'
+            '<span style="height:3px;border-radius:2px;background:#0b1528;animation:ckParallelBar 1.9s ease-in-out 0.3s infinite;"></span>'
+            '<span style="height:3px;border-radius:2px;background:#16a34a;animation:ckParallelBar 1.6s ease-in-out 0.6s infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "OLAP Warehouse":
+        inner = '<div style="width:15px;height:15px;border:2px solid #2563eb;border-radius:3px;animation:ckSpinSlow 6s linear infinite;background:rgba(37,99,235,0.12);"></div>'
+    elif page_key in ("Dashboard", "Experiments"):
+        inner = (
+            '<div style="display:flex;align-items:flex-end;gap:2.5px;height:16px;">'
+            '<span style="width:4px;height:14px;background:#0b1528;border-radius:2px;transform-origin:bottom;animation:ckEqualizer 1.3s ease-in-out infinite;"></span>'
+            '<span style="width:4px;height:16px;background:#2563eb;border-radius:2px;transform-origin:bottom;animation:ckEqualizer 1.3s ease-in-out 0.25s infinite;"></span>'
+            '<span style="width:4px;height:12px;background:#60a5fa;border-radius:2px;transform-origin:bottom;animation:ckEqualizer 1.3s ease-in-out 0.5s infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "Turing Machine Lab":
+        inner = (
+            '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:22px;">'
+            '<div style="display:flex;gap:2px;"><span style="width:5px;height:6px;border:1px solid #94a3b8;border-radius:1px;"></span>'
+            '<span style="width:5px;height:6px;border:1px solid #2563eb;border-radius:1px;background:#dbeafe;"></span>'
+            '<span style="width:5px;height:6px;border:1px solid #94a3b8;border-radius:1px;"></span></div>'
+            '<span style="width:6px;height:4px;background:#2563eb;border-radius:1px;animation:ckTapeHead 1.8s ease-in-out infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "Automata Workbench":
+        inner = (
+            '<div style="display:flex;align-items:center;gap:4px;">'
+            '<span style="width:7px;height:7px;border-radius:50%;border:2px solid #0b1528;"></span>'
+            '<span style="width:7px;height:7px;border-radius:50%;background:#2563eb;animation:ckPulseRing 1.9s infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "Game Lab":
+        inner = '<div style="width:18px;height:18px;position:relative;border:1px solid #cbd5e1;border-radius:3px;"><span style="position:absolute;top:2px;left:2px;width:6px;height:6px;background:#2563eb;border-radius:1.5px;animation:ckBounceDot 2.2s steps(4) infinite;"></span></div>'
+    elif page_key == "Video Studio":
+        inner = (
+            '<div style="width:22px;height:14px;border:1.5px solid #0b1528;border-radius:3px;position:relative;overflow:hidden;">'
+            '<span style="position:absolute;top:0;bottom:0;left:2px;width:2.5px;background:#dc2626;animation:ckPlayhead 1.8s linear infinite;"></span>'
+            '</div>'
+        )
+    elif page_key == "AI File Assistant":
+        inner = (
+            '<div style="width:16px;height:18px;border:1.5px solid #0b1528;border-radius:3px;position:relative;overflow:hidden;">'
+            '<span style="position:absolute;left:1px;right:1px;top:2px;height:2px;background:#2563eb;animation:ckScanBeam 1.7s ease-in-out infinite;"></span>'
+            '</div>'
+        )
+    elif page_key in ("Physics", "Neural Network Visualiser"):
+        inner = '<div style="width:16px;height:16px;border:1.5px dashed #2563eb;border-radius:50%;animation:ckSpinSlow 5s linear infinite;display:flex;align-items:center;justify-content:center;"><span style="width:5px;height:5px;border-radius:50%;background:#0b1528;"></span></div>'
+    else:
+        inner = '<span style="width:9px;height:9px;border-radius:50%;background:#0b1528;animation:ckPulseRing 2.2s infinite;"></span>'
+    return f'<div class="mod-anim-box">{inner}</div>'
+
+
 def _architectural_hero_svg() -> str:
     """Crisp AWSMD sculptural architectural hero illustration (coral orb + white arch + cobalt monolith)."""
     return (
@@ -110,8 +186,8 @@ def _architectural_hero_svg() -> str:
         '</linearGradient>'
         '</defs>'
         '<rect width="560" height="320" rx="20" fill="url(#skyBg)"/>'
-        # Warm coral sun orb
-        '<circle cx="235" cy="96" r="66" fill="url(#coralSun)"/>'
+        # Warm coral sun orb (gentle float animation)
+        '<circle class="ck-hero-float" cx="235" cy="96" r="66" fill="url(#coralSun)"/>'
         # Concrete arch pavilion
         '<path d="M 190 290 L 190 120 Q 290 25 395 105 L 395 290 Z" fill="url(#concreteLight)"/>'
         '<path d="M 248 260 L 248 158 Q 295 102 342 158 L 342 260 Z" fill="#1e293b"/>'
@@ -129,8 +205,8 @@ def _architectural_hero_svg() -> str:
         '<line x1="316" y1="266" x2="420" y2="266" stroke="#94a3b8" stroke-width="2"/>'
         '<line x1="334" y1="254" x2="436" y2="254" stroke="#94a3b8" stroke-width="2"/>'
         '<line x1="352" y1="242" x2="448" y2="242" stroke="#94a3b8" stroke-width="2"/>'
-        # Subtle geometric accent ring
-        '<circle cx="468" cy="112" r="22" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>'
+        # Subtle geometric accent ring (slow orbital spin)
+        '<circle class="ck-spin-slow" cx="468" cy="112" r="22" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 6"/>'
         '</svg>'
     )
 
@@ -247,12 +323,16 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
                     '</div>',
                     unsafe_allow_html=True,
                 )
-                for p_key, disp_name, desc, _ in grp["items"]:
+                for mi, (p_key, disp_name, desc, _) in enumerate(grp["items"]):
+                    delay = round((idx * 0.08) + (mi * 0.05), 2)
                     st.markdown(
-                        '<div class="awsmd-white-card" style="padding:0.85rem 1rem; margin-bottom:0.35rem;">'
-                        f'<div style="font-weight:700; font-size:0.90rem; color:#0f172a; margin-bottom:2px;">{disp_name}</div>'
-                        f'<div style="font-size:0.76rem; color:#64748b; line-height:1.4;">{desc}</div>'
-                        '</div>',
+                        f'<div class="awsmd-white-card" style="padding:0.85rem 1rem; margin-bottom:0.35rem; animation-delay:{delay}s;">'
+                        '<div style="display:flex; align-items:flex-start; gap:11px;">'
+                        f'{_module_anim_badge(p_key)}'
+                        '<div style="flex:1; min-width:0;">'
+                        f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; font-size:0.90rem; color:#0f172a;">{disp_name}</span><span class="mod-arrow">→</span></div>'
+                        f'<div style="font-size:0.75rem; color:#64748b; line-height:1.4; margin-top:2px;">{desc}</div>'
+                        '</div></div></div>',
                         unsafe_allow_html=True,
                     )
                     if st.button(f"Open {disp_name} →", key=f"home_open_{p_key}", use_container_width=True):
@@ -276,10 +356,13 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
             )
             p_key, disp_name, desc, _ = g4["items"][0]
             st.markdown(
-                '<div class="awsmd-white-card" style="padding:0.95rem 1.05rem; margin-bottom:0.4rem;">'
-                f'<div style="font-weight:700; font-size:0.92rem; color:#0f172a; margin-bottom:4px;">{disp_name}</div>'
-                f'<div style="font-size:0.76rem; color:#64748b; line-height:1.45;">{desc}</div>'
-                '</div>',
+                '<div class="awsmd-white-card" style="padding:0.95rem 1.05rem; margin-bottom:0.4rem; animation-delay:0.25s;">'
+                '<div style="display:flex; align-items:flex-start; gap:11px;">'
+                f'{_module_anim_badge(p_key)}'
+                '<div style="flex:1; min-width:0;">'
+                f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; font-size:0.92rem; color:#0f172a;">{disp_name}</span><span class="mod-arrow">→</span></div>'
+                f'<div style="font-size:0.76rem; color:#64748b; line-height:1.45; margin-top:3px;">{desc}</div>'
+                '</div></div></div>',
                 unsafe_allow_html=True,
             )
             if st.button(f"Open {disp_name} →", key=f"home_open_{p_key}", use_container_width=True):
@@ -300,11 +383,15 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
             dev_cols = st.columns(3, gap="small")
             for di, (p_key, disp_name, desc, _) in enumerate(g5["items"]):
                 with dev_cols[di % 3]:
+                    delay = round(0.25 + di * 0.06, 2)
                     st.markdown(
-                        '<div class="awsmd-white-card" style="padding:0.85rem 0.95rem; margin-bottom:0.35rem; min-height:92px;">'
-                        f'<div style="font-weight:700; font-size:0.86rem; color:#0f172a; margin-bottom:2px;">{disp_name}</div>'
-                        f'<div style="font-size:0.73rem; color:#64748b; line-height:1.38;">{desc}</div>'
-                        '</div>',
+                        f'<div class="awsmd-white-card" style="padding:0.85rem 0.95rem; margin-bottom:0.35rem; min-height:96px; animation-delay:{delay}s;">'
+                        '<div style="display:flex; align-items:flex-start; gap:10px;">'
+                        f'{_module_anim_badge(p_key)}'
+                        '<div style="flex:1; min-width:0;">'
+                        f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; font-size:0.85rem; color:#0f172a;">{disp_name}</span><span class="mod-arrow">→</span></div>'
+                        f'<div style="font-size:0.72rem; color:#64748b; line-height:1.38; margin-top:2px;">{desc}</div>'
+                        '</div></div></div>',
                         unsafe_allow_html=True,
                     )
                     if st.button(f"Open →", key=f"home_open_{p_key}", use_container_width=True):

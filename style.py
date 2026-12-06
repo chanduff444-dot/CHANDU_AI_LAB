@@ -264,6 +264,55 @@ def apply_theme() -> None:
             border-color: var(--border) !important;
         }
 
+        /* ── AWSMD Motion & Per-Module Keyframes (60fps GPU) ──────────── */
+        @keyframes ckFadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ckFloatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50%      { transform: translateY(-7px); }
+        }
+        @keyframes ckSpinSlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        @keyframes ckPulseRing {
+            0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+            70%  { box-shadow: 0 0 0 9px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        @keyframes ckTapeHead {
+            0%, 100% { transform: translateX(0px); }
+            50%      { transform: translateX(12px); }
+        }
+        @keyframes ckEqualizer {
+            0%, 100% { transform: scaleY(0.35); }
+            50%      { transform: scaleY(1.0); }
+        }
+        @keyframes ckPlayhead {
+            0%   { transform: translateX(0px); }
+            100% { transform: translateX(16px); }
+        }
+        @keyframes ckParallelBar {
+            0%, 100% { width: 32%; }
+            50%      { width: 92%; }
+        }
+        @keyframes ckScanBeam {
+            0%, 100% { transform: translateY(0px); opacity: 0.4; }
+            50%      { transform: translateY(12px); opacity: 1; }
+        }
+        @keyframes ckBounceDot {
+            0%, 100% { transform: translate(0px, 0px); }
+            25%      { transform: translate(9px, 0px); }
+            50%      { transform: translate(9px, 9px); }
+            75%      { transform: translate(0px, 9px); }
+        }
+        @keyframes ckLineSweep {
+            0%   { transform: scaleX(0); transform-origin: left; }
+            100% { transform: scaleX(1); transform-origin: left; }
+        }
+
         /* ── AWSMD White Module Cards ─────────────────────────────────── */
         .awsmd-white-card {
             background: #ffffff;
@@ -271,12 +320,56 @@ def apply_theme() -> None:
             border-radius: 16px;
             padding: 1.15rem 1.25rem;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+            animation: ckFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            position: relative;
+            overflow: hidden;
+        }
+        .awsmd-white-card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, #2563eb, #60a5fa, transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.28s ease;
         }
         .awsmd-white-card:hover {
-            transform: translateY(-2px);
-            border-color: #cbd5e1;
-            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+            transform: translateY(-4px);
+            border-color: #93c5fd;
+            box-shadow: 0 14px 32px rgba(37, 99, 235, 0.10);
+        }
+        .awsmd-white-card:hover::after {
+            transform: scaleX(1);
+        }
+        .awsmd-white-card:hover .mod-arrow {
+            transform: translateX(4px);
+            color: #2563eb;
+        }
+        .mod-arrow {
+            transition: transform 0.2s ease, color 0.2s ease;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        .ck-page-header {
+            animation: ckFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .ck-live-dot {
+            display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+            background: #2563eb; animation: ckPulseRing 2.1s infinite;
+        }
+        .ck-hero-float {
+            animation: ckFloatSlow 5.5s ease-in-out infinite;
+        }
+        .ck-spin-slow {
+            transform-box: fill-box; transform-origin: center;
+            animation: ckSpinSlow 14s linear infinite;
+        }
+        .mod-anim-box {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: #f1f5ff; border: 1px solid #dbeafe;
+            display: inline-flex; align-items: center; justify-content: center;
+            flex-shrink: 0; position: relative; overflow: hidden;
         }
         </style>
         """,
@@ -292,11 +385,12 @@ def page_header(badge: str, title: str, subtitle: str = "") -> None:
         else ""
     )
     st.markdown(
-        '<div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:20px; padding:1.4rem 1.75rem; '
-        'margin-bottom:1.35rem; box-shadow:0 2px 12px rgba(15,23,42,0.03);">'
+        '<div class="ck-page-header" style="background:#ffffff; border:1px solid #e5e7eb; border-radius:20px; padding:1.4rem 1.75rem; '
+        'margin-bottom:1.35rem; box-shadow:0 2px 12px rgba(15,23,42,0.03); position:relative; overflow:hidden;">'
+        '<div style="position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#0b1528,#2563eb,#60a5fa); animation:ckLineSweep 0.65s ease both;"></div>'
         f'<div style="display:inline-flex; align-items:center; gap:8px; font-family:\'JetBrains Mono\',monospace; '
         f'font-size:0.70rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#2563eb; margin-bottom:0.45rem;">'
-        f'<span style="display:inline-block; width:18px; height:2px; background:#2563eb;"></span> {badge}</div>'
+        f'<span class="ck-live-dot"></span> {badge}</div>'
         f'<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:1.95rem; font-weight:700; '
         f'color:#0f172a; letter-spacing:-0.035em; line-height:1.15;">{title}</div>'
         f'{sub_html}</div>',
