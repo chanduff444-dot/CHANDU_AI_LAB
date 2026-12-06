@@ -12,9 +12,14 @@ from __future__ import annotations
 
 import base64
 from pathlib import Path
-from typing import Callable, Dict, List
+from typing import Any, Callable, Dict, List
 
 import streamlit as st
+
+from core.analytics import compute_scores, compute_stats, load_logs
+from core.olap_warehouse import get_warehouse_summary
+from core.ops_hub import get_system_telemetry
+from core.storytelling_stage import render_ck_storytelling_stage
 
 
 MODULE_GROUPS: List[Dict] = [
@@ -211,6 +216,48 @@ def _architectural_hero_svg() -> str:
     )
 
 
+def _collect_home_live_stats() -> Dict[str, Any]:
+    """Gather live telemetry from Analytics, OLAP Warehouse, and Ops Hub with safe fallbacks."""
+    csi = 0.0
+    interactions = 0
+    olap_facts = 0
+    workers = 4
+    cpu_pct = 0.0
+    ram_free_gb = 0.0
+
+    try:
+        logs = load_logs()
+        stats = compute_stats(logs)
+        scores = compute_scores(stats)
+        csi = float(scores.get("csi", 0.0) or 0.0)
+        interactions = int(stats.get("total", 0) or 0)
+    except Exception:
+        pass
+
+    try:
+        wh = get_warehouse_summary()
+        olap_facts = int(wh.get("fact_feature_access", 0) or 0)
+    except Exception:
+        pass
+
+    try:
+        tel = get_system_telemetry()
+        workers = int(tel.get("recommended_workers", 4) or 4)
+        cpu_pct = float(tel.get("cpu_pct", 0.0) or 0.0)
+        ram_free_gb = float(tel.get("ram_free_gb", 0.0) or 0.0)
+    except Exception:
+        pass
+
+    return {
+        "csi": csi,
+        "interactions": interactions,
+        "olap_facts": olap_facts,
+        "workers": workers,
+        "cpu_pct": cpu_pct,
+        "ram_free_gb": ram_free_gb,
+    }
+
+
 def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
     icon_b64 = _load_icon_b64()
     brand_img = (
@@ -285,6 +332,10 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
         '</div>'
     )
     st.markdown(strip_html, unsafe_allow_html=True)
+
+    # ── INTERACTIVE 5-ACT STORYTELLING & REAL-TIME RENDERING STAGE ──────────
+    render_ck_storytelling_stage(_collect_home_live_stats())
+    st.markdown('<div style="height:1.1rem;"></div>', unsafe_allow_html=True)
 
     # ── ASYMMETRIC "EXPLORE THE CK LABS MODULE SUITE" GRID ──────────────────
     left_intro, right_grid = st.columns([0.82, 2.55], gap="large")

@@ -27,6 +27,7 @@ from core.automata_engine import (
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.ops_hub import AIOperationsHub, get_system_telemetry
 from core.pdf_report import build_experiments_pdf
+from core.storytelling_stage import build_storytelling_html
 from core.turing_engine import TuringMachine, run_deterministic, run_nondeterministic
 from core.turing_presets import build_presets
 from core.video_audio import build_srt_from_timeline, generate_tts_voiceover
@@ -46,6 +47,7 @@ class TestChanduCore(unittest.TestCase):
             "core/olap_warehouse.py",
             "core/ops_hub.py",
             "core/pdf_report.py",
+            "core/storytelling_stage.py",
             "core/turing_engine.py",
             "core/turing_presets.py",
             "core/video_audio.py",
@@ -434,6 +436,17 @@ class TestChanduCore(unittest.TestCase):
             self.assertIn(t3.task_id, hub2.tasks)
             self.assertEqual(hub2.tasks[t3.task_id].status, "DONE")
             hub2._pool.shutdown(wait=True)
+
+    def test_storytelling_stage_html_builder(self):
+        html = build_storytelling_html(
+            {"csi": 8.42, "interactions": 19, "olap_facts": 144, "workers": 6, "cpu_pct": 14.5, "ram_free_gb": 12.1}
+        )
+        for label in ("Hybrid Brain", "Parallel DAG", "3D OLAP", "Turing Machine", "Video Studio"):
+            self.assertIn(label, html)
+        self.assertIn("8.42", html)
+        self.assertIn("144", html)
+        self.assertIn("14.5", html)
+        self.assertNotIn("__LIVE_STATS_JSON__", html)
 
 
 if __name__ == "__main__":
