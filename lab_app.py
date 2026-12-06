@@ -1,4 +1,6 @@
-﻿import time
+﻿import base64
+from pathlib import Path
+import time
 import uuid
 import streamlit as st
 
@@ -86,36 +88,21 @@ if setup_complete():
 page_name = st.session_state.active_page
 
 with st.sidebar:
+    _icon_path = Path("assets") / "ck_labs_icon.png"
+    _icon_html = (
+        f'<img src="data:image/png;base64,{base64.b64encode(_icon_path.read_bytes()).decode("ascii")}" '
+        f'style="width:42px; height:42px; border-radius:12px; border:1px solid rgba(225,29,56,0.45); object-fit:cover; flex-shrink:0;" />'
+        if _icon_path.exists()
+        else '<div style="width:38px; height:38px; background:linear-gradient(135deg,#e11d38,#9f1239); border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff;">CK</div>'
+    )
     st.markdown(
-        """
-        <div style="
-            display:flex; align-items:center; gap:11px;
-            padding:0.2rem 0 1rem 0;
-            border-bottom:1px solid rgba(255,255,255,0.08);
-            margin-bottom:0.9rem;
-        ">
-            <div style="
-                width:38px; height:38px;
-                background:linear-gradient(135deg, #a78bfa 0%, #60a5fa 55%, #f3c63f 100%);
-                border-radius:12px;
-                display:flex; align-items:center; justify-content:center;
-                font-family:'Space Grotesk', sans-serif;
-                font-size:0.95rem; font-weight:800; color:#0b0c10;
-                flex-shrink:0;
-                box-shadow:0 4px 16px rgba(167,139,250,0.3);
-            ">CK</div>
-            <div>
-                <div style="
-                    font-family:'Space Grotesk', sans-serif;
-                    font-size:1.02rem; font-weight:700; color:#f8fafc;
-                    letter-spacing:-0.02em; line-height:1.15;
-                ">Chandu AI Lab</div>
-                <div style="font-size:0.68rem; color:#8b93ab; letter-spacing:0.4px;">
-                    Personal AI Operating System
-                </div>
-            </div>
-        </div>
-        """,
+        '<div style="display:flex; align-items:center; gap:11px; padding:0.2rem 0 1rem 0; '
+        'border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:0.9rem;">'
+        f'{_icon_html}'
+        '<div>'
+        '<div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.05rem; font-weight:700; color:#f8fafc; letter-spacing:-0.02em; line-height:1.15;">CK LABS</div>'
+        '<div style="font-size:0.68rem; color:#fda4af; letter-spacing:0.5px;">Chandu AI Lab OS</div>'
+        '</div></div>',
         unsafe_allow_html=True,
     )
 

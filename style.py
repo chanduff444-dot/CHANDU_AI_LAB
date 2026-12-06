@@ -20,19 +20,19 @@ def apply_theme() -> None:
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
         :root {
-            --bg:             #0b0c10;
-            --bg-elevated:    #12141c;
-            --surface:        #151822;
-            --surface2:       #1a1e2b;
-            --surface3:       #232839;
+            --bg:             #07080c;
+            --bg-elevated:    #0f1118;
+            --surface:        #131620;
+            --surface2:       #181c28;
+            --surface3:       #222736;
             --border:         rgba(255, 255, 255, 0.08);
             --border-strong:  rgba(255, 255, 255, 0.14);
 
-            --accent:         #a78bfa;   /* Soft studio lavender */
-            --accent-blue:    #60a5fa;   /* Atmospheric sky blue */
-            --accent-gold:    #f3c63f;   /* Chandu signature gold */
-            --accent-mint:    #34d399;   /* Crisp emerald */
-            --accent-coral:   #fb7185;   /* Soft alert coral */
+            --accent:         #e11d38;   /* CK Labs Crimson Orbital Red */
+            --accent-blue:    #cbd5e1;   /* Brushed Chrome Silver */
+            --accent-gold:    #f3c63f;   /* Highlight Gold */
+            --accent-mint:    #34d399;   /* Crisp Emerald */
+            --accent-coral:   #fb7185;   /* Alert Coral */
 
             --blue:           #60a5fa;
             --teal:           #34d399;
@@ -64,9 +64,9 @@ def apply_theme() -> None:
 
         .stApp {
             background:
-                radial-gradient(900px 520px at 14% -8%, rgba(167, 139, 250, 0.13), transparent 62%),
-                radial-gradient(760px 460px at 88% 4%, rgba(96, 165, 250, 0.10), transparent 58%),
-                radial-gradient(640px 420px at 52% 96%, rgba(243, 198, 63, 0.05), transparent 62%),
+                radial-gradient(880px 480px at 14% -8%, rgba(225, 29, 56, 0.13), transparent 62%),
+                radial-gradient(760px 440px at 88% 4%, rgba(203, 213, 225, 0.07), transparent 58%),
+                radial-gradient(600px 380px at 52% 96%, rgba(225, 29, 56, 0.05), transparent 62%),
                 var(--bg) !important;
         }
 
@@ -141,14 +141,14 @@ def apply_theme() -> None:
         }
 
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(167, 139, 250, 0.24), rgba(96, 165, 250, 0.18)) !important;
-            border: 1px solid rgba(167, 139, 250, 0.45) !important;
+            background: linear-gradient(135deg, rgba(225, 29, 56, 0.26), rgba(159, 18, 57, 0.16)) !important;
+            border: 1px solid rgba(225, 29, 56, 0.55) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
-            box-shadow: 0 4px 18px rgba(167, 139, 250, 0.16) !important;
+            box-shadow: 0 4px 18px rgba(225, 29, 56, 0.18) !important;
         }
 
-        /* ── Pill Buttons (AWSMD Agency Capsule Style) ────────────────── */
+        /* ── Pill Buttons (CK Labs Capsule Style) ─────────────────────── */
         .stButton > button, .stDownloadButton > button {
             background: var(--surface2) !important;
             color: var(--text) !important;
@@ -164,28 +164,28 @@ def apply_theme() -> None:
 
         .stButton > button:hover, .stDownloadButton > button:hover {
             transform: translateY(-2px);
-            border-color: rgba(167, 139, 250, 0.55) !important;
+            border-color: rgba(225, 29, 56, 0.58) !important;
             background: #202536 !important;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
         }
 
         .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #f3c63f 0%, #f59e0b 100%) !important;
-            color: #0b0c10 !important;
+            background: linear-gradient(135deg, #e11d38 0%, #be123c 100%) !important;
+            color: #ffffff !important;
             border: none !important;
             font-weight: 700 !important;
-            box-shadow: 0 6px 22px rgba(243, 198, 63, 0.25) !important;
+            box-shadow: 0 6px 22px rgba(225, 29, 56, 0.30) !important;
         }
 
         .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
-            filter: brightness(1.07);
-            box-shadow: 0 10px 28px rgba(243, 198, 63, 0.38) !important;
+            filter: brightness(1.10);
+            box-shadow: 0 10px 28px rgba(225, 29, 56, 0.45) !important;
         }
 
         /* ── Capsule Tabs ─────────────────────────────────────────────── */
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px !important;
-            background: rgba(21, 24, 34, 0.85) !important;
+            background: rgba(19, 22, 32, 0.90) !important;
             border: 1px solid var(--border) !important;
             border-radius: var(--radius-pill) !important;
             padding: 5px !important;
@@ -204,9 +204,9 @@ def apply_theme() -> None:
         }
 
         .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, rgba(167, 139, 250, 0.24), rgba(96, 165, 250, 0.18)) !important;
+            background: linear-gradient(135deg, rgba(225, 29, 56, 0.28), rgba(159, 18, 57, 0.18)) !important;
             color: #ffffff !important;
-            box-shadow: 0 2px 12px rgba(167, 139, 250, 0.2) !important;
+            box-shadow: 0 2px 12px rgba(225, 29, 56, 0.22) !important;
         }
 
         .stTabs [data-baseweb="tab-highlight"] {
@@ -255,9 +255,9 @@ def apply_theme() -> None:
 
         /* ── Progress Bar (Chandu Signature Gold) ─────────────────────── */
         .stProgress > div > div {
-            background: linear-gradient(90deg, #d4a11a, #f3c63f, #fde047) !important;
+            background: linear-gradient(90deg, #9f1239, #e11d38, #f8fafc) !important;
             border-radius: var(--radius-pill) !important;
-            box-shadow: 0 0 12px rgba(243, 198, 63, 0.38) !important;
+            box-shadow: 0 0 12px rgba(225, 29, 56, 0.42) !important;
         }
 
         .stProgress > div {
@@ -290,8 +290,8 @@ def apply_theme() -> None:
         }
         .awsmd-card:hover {
             transform: translateY(-3px);
-            border-color: rgba(167, 139, 250, 0.42);
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+            border-color: rgba(225, 29, 56, 0.48);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
         }
         </style>
         """,
@@ -307,36 +307,13 @@ def page_header(badge: str, title: str, subtitle: str = "") -> None:
         else ""
     )
     st.markdown(
-        f"""
-        <div style="
-            background: linear-gradient(135deg, rgba(24, 28, 42, 0.88) 0%, rgba(16, 18, 28, 0.92) 70%, rgba(30, 26, 18, 0.72) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 24px;
-            padding: 1.45rem 1.75rem;
-            margin-bottom: 1.35rem;
-            position: relative;
-            overflow: hidden;
-        ">
-            <div style="
-                position:absolute; top:-40px; right:-40px; width:190px; height:190px;
-                background: radial-gradient(circle, rgba(167,139,250,0.18), transparent 70%);
-                pointer-events:none;
-            "></div>
-            <div style="
-                display:inline-flex; align-items:center; gap:6px;
-                font-size:0.70rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
-                color:#c4b5fd; background:rgba(167,139,250,0.13);
-                border:1px solid rgba(167,139,250,0.32);
-                padding:4px 12px; border-radius:999px; margin-bottom:0.65rem;
-            ">● {badge}</div>
-            <div style="
-                font-family:'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-                font-size:1.85rem; font-weight:700; color:#f8fafc;
-                letter-spacing:-0.035em; line-height:1.15;
-            ">{title}</div>
-            {sub_html}
-        </div>
-        """,
+        f'<div style="background:linear-gradient(135deg, rgba(20,23,34,0.92) 0%, rgba(11,12,18,0.96) 72%, rgba(45,10,18,0.72) 100%); '
+        f'border:1px solid rgba(255,255,255,0.09); border-radius:24px; padding:1.4rem 1.7rem; margin-bottom:1.35rem; position:relative; overflow:hidden;">'
+        f'<div style="position:absolute; top:-40px; right:-40px; width:200px; height:200px; background:radial-gradient(circle, rgba(225,29,56,0.22), transparent 70%); pointer-events:none;"></div>'
+        f'<div style="display:inline-flex; align-items:center; gap:6px; font-size:0.70rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; '
+        f'color:#fda4af; background:rgba(225,29,56,0.14); border:1px solid rgba(225,29,56,0.38); padding:4px 12px; border-radius:999px; margin-bottom:0.65rem;">● {badge}</div>'
+        f'<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:1.85rem; font-weight:700; color:#f8fafc; letter-spacing:-0.035em; line-height:1.15;">{title}</div>'
+        f'{sub_html}</div>',
         unsafe_allow_html=True,
     )
 

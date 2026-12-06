@@ -6,6 +6,8 @@ Zero blank-line HTML blocks (so Streamlit never renders raw HTML as Markdown cod
 
 from __future__ import annotations
 
+import base64
+from pathlib import Path
 from typing import Callable, Dict, List
 
 import streamlit as st
@@ -13,6 +15,14 @@ import streamlit as st
 from core.analytics import compute_scores, compute_stats, load_logs
 from core.olap_warehouse import get_warehouse_summary
 from core.ops_hub import get_system_telemetry
+
+
+@st.cache_data(show_spinner=False)
+def _load_logo_b64() -> str:
+    p = Path("assets") / "ck_labs_logo.png"
+    if not p.exists():
+        return ""
+    return base64.b64encode(p.read_bytes()).decode("ascii")
 
 
 MODULE_GROUPS: List[Dict] = [
@@ -88,42 +98,50 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
     wh = get_warehouse_summary()
     tel = get_system_telemetry()
 
-    # ── AWSMD-STYLE EDITORIAL HERO (flat HTML with zero blank lines) ────────
+    # ── CK LABS AWSMD-STYLE EDITORIAL HERO (with real CK Labs Logo) ─────────
+    logo_b64 = _load_logo_b64()
+    logo_card = (
+        f'<div style="background:#000000; border:1px solid rgba(225,29,56,0.38); border-radius:22px; padding:10px; '
+        f'display:flex; align-items:center; justify-content:center; box-shadow:0 12px 40px rgba(225,29,56,0.16);">'
+        f'<img src="data:image/png;base64,{logo_b64}" style="width:100%; max-width:255px; border-radius:14px; display:block;" />'
+        f'</div>'
+        if logo_b64
+        else ""
+    )
+
     hero_html = (
-        '<div style="background:radial-gradient(640px 340px at 88% 16%, rgba(167,139,250,0.24), transparent 65%),'
-        'radial-gradient(520px 300px at 12% 92%, rgba(243,198,63,0.14), transparent 65%),'
-        'linear-gradient(145deg, #141724 0%, #0d0f17 100%);'
-        'border:1px solid rgba(255,255,255,0.10); border-radius:28px; padding:2.5rem 2.6rem 2.2rem 2.6rem;'
-        'margin-bottom:1.4rem; position:relative; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.45);">'
-        '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:1.3rem;">'
-        '<span style="display:inline-flex; align-items:center; gap:8px; font-size:0.72rem; font-weight:700; letter-spacing:1.3px; '
-        'text-transform:uppercase; color:#fde047; background:rgba(243,198,63,0.12); border:1px solid rgba(243,198,63,0.34); '
-        'padding:5px 14px; border-radius:999px;">● CHANDU AI LAB &nbsp;•&nbsp; PERSONAL AI OS</span>'
+        '<div style="background:radial-gradient(640px 340px at 88% 18%, rgba(225,29,56,0.20), transparent 65%),'
+        'radial-gradient(500px 280px at 10% 92%, rgba(203,213,225,0.08), transparent 65%),'
+        'linear-gradient(145deg, #12141e 0%, #07080c 100%);'
+        'border:1px solid rgba(255,255,255,0.10); border-radius:28px; padding:2.2rem 2.4rem;'
+        'margin-bottom:1.35rem; position:relative; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.52);">'
+        '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:1.25rem;">'
+        '<span style="display:inline-flex; align-items:center; gap:8px; font-size:0.72rem; font-weight:700; letter-spacing:1.6px; '
+        'text-transform:uppercase; color:#fda4af; background:rgba(225,29,56,0.14); border:1px solid rgba(225,29,56,0.40); '
+        'padding:5px 14px; border-radius:999px;">● CK LABS &nbsp;•&nbsp; OFFLINE AI &nbsp;|&nbsp; SYSTEMS &nbsp;|&nbsp; RESEARCH &nbsp;|&nbsp; PRODUCTS</span>'
         f'<span style="font-size:0.75rem; color:#9ca3b8; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); '
         f'padding:5px 14px; border-radius:999px;">100% Local &nbsp;·&nbsp; CPU {tel["cpu_pct"]}% &nbsp;·&nbsp; Free RAM {tel["ram_free_gb"]} GB</span>'
         '</div>'
-        '<div style="display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:center;">'
+        '<div style="display:grid; grid-template-columns:1.65fr 0.9fr; gap:24px; align-items:center;">'
         '<div>'
-        '<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:clamp(2.1rem, 3.6vw, 3.2rem); '
+        '<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:clamp(2.0rem, 3.5vw, 3.1rem); '
         'font-weight:700; letter-spacing:-0.045em; line-height:1.08; color:#f8fafc;">'
         'Build, Simulate &amp; Orchestrate<br/>'
-        '<span style="background:linear-gradient(90deg, #c4b5fd 0%, #60a5fa 48%, #f3c63f 100%); '
+        '<span style="background:linear-gradient(90deg, #f8fafc 0%, #cbd5e1 45%, #ef233c 100%); '
         '-webkit-background-clip:text; -webkit-text-fill-color:transparent;">Intelligence — Completely Local.</span>'
         '</div>'
-        '<div style="font-size:0.96rem; color:#9ca3b8; margin-top:1rem; max-width:620px; line-height:1.65;">'
-        '18 integrated workspaces spanning Hybrid LLMs, Parallel DAG Operations, a 3D OLAP Data Warehouse, '
-        '5-Phase NLE Video Studio, and Research-Grade Formal Computation Labs — crafted for deep coding sessions.'
+        '<div style="font-size:0.95rem; color:#9ca3b8; margin-top:0.95rem; max-width:620px; line-height:1.62;">'
+        'Chandu AI Lab unites 18 offline workspaces — Hybrid LLMs, Parallel DAG Operations, a 3D OLAP Data Warehouse, '
+        '5-Phase NLE Video Studio, and Research-Grade Formal Computation Labs — engineered for long coding sessions.'
+        '</div>'
+        '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:1.35rem; max-width:560px;">'
+        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:9px 11px;"><div style="font-size:0.62rem; color:#8b93ab; letter-spacing:0.8px;">CSI SCORE</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.25rem; font-weight:700; color:#e11d38;">{csi_val}</div></div>'
+        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:9px 11px;"><div style="font-size:0.62rem; color:#8b93ab; letter-spacing:0.8px;">OLAP FACTS</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.25rem; font-weight:700; color:#f8fafc;">{wh["fact_feature_access"]:,}</div></div>'
+        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:9px 11px;"><div style="font-size:0.62rem; color:#8b93ab; letter-spacing:0.8px;">MODULES</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.25rem; font-weight:700; color:#cbd5e1;">18</div></div>'
+        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:9px 11px;"><div style="font-size:0.62rem; color:#8b93ab; letter-spacing:0.8px;">WORKERS</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.25rem; font-weight:700; color:#34d399;">{tel["recommended_workers"]}x</div></div>'
         '</div>'
         '</div>'
-        '<div style="background:rgba(11,12,18,0.72); border:1px solid rgba(255,255,255,0.09); border-radius:20px; padding:1.15rem 1.25rem;">'
-        '<div style="font-family:\'JetBrains Mono\',monospace; font-size:0.68rem; color:#a78bfa; letter-spacing:1px; text-transform:uppercase; margin-bottom:0.7rem;">LIVE OS SNAPSHOT</div>'
-        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">'
-        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px;"><div style="font-size:0.65rem; color:#8b93ab;">CSI SCORE</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.35rem; font-weight:700; color:#f3c63f;">{csi_val}</div></div>'
-        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px;"><div style="font-size:0.65rem; color:#8b93ab;">OLAP FACTS</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.35rem; font-weight:700; color:#a78bfa;">{wh["fact_feature_access"]:,}</div></div>'
-        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px;"><div style="font-size:0.65rem; color:#8b93ab;">MODULES</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.35rem; font-weight:700; color:#60a5fa;">18</div></div>'
-        f'<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px;"><div style="font-size:0.65rem; color:#8b93ab;">WORKERS</div><div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.35rem; font-weight:700; color:#34d399;">{tel["recommended_workers"]}x</div></div>'
-        '</div>'
-        '</div>'
+        f'{logo_card}'
         '</div>'
         '</div>'
     )
