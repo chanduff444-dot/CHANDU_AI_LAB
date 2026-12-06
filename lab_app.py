@@ -91,17 +91,17 @@ with st.sidebar:
     _icon_path = Path("assets") / "ck_labs_icon.png"
     _icon_html = (
         f'<img src="data:image/png;base64,{base64.b64encode(_icon_path.read_bytes()).decode("ascii")}" '
-        f'style="width:42px; height:42px; border-radius:12px; border:1px solid rgba(225,29,56,0.45); object-fit:cover; flex-shrink:0;" />'
+        f'style="width:38px; height:38px; border-radius:10px; border:1px solid #e5e7eb; object-fit:cover; flex-shrink:0;" />'
         if _icon_path.exists()
-        else '<div style="width:38px; height:38px; background:linear-gradient(135deg,#e11d38,#9f1239); border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff;">CK</div>'
+        else '<div style="width:38px; height:38px; background:#0b1528; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff;">CK</div>'
     )
     st.markdown(
-        '<div style="display:flex; align-items:center; gap:11px; padding:0.2rem 0 1rem 0; '
-        'border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:0.9rem;">'
+        '<div style="display:flex; align-items:center; gap:11px; padding:0.2rem 0 0.95rem 0; '
+        'border-bottom:1px solid #e5e7eb; margin-bottom:0.85rem;">'
         f'{_icon_html}'
         '<div>'
-        '<div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.05rem; font-weight:700; color:#f8fafc; letter-spacing:-0.02em; line-height:1.15;">CK LABS</div>'
-        '<div style="font-size:0.68rem; color:#fda4af; letter-spacing:0.5px;">Chandu AI Lab OS</div>'
+        '<div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.02rem; font-weight:700; color:#0f172a; letter-spacing:-0.02em; line-height:1.15;">CK Labs</div>'
+        '<div style="font-size:0.68rem; color:#64748b; letter-spacing:0.3px;">Chandu AI Lab</div>'
         '</div></div>',
         unsafe_allow_html=True,
     )
@@ -119,7 +119,7 @@ with st.sidebar:
     for grp in MODULE_GROUPS:
         st.markdown(
             f"<div style='font-family:JetBrains Mono,monospace; font-size:0.65rem; font-weight:700; "
-            f"letter-spacing:1px; color:{grp['accent']}; text-transform:uppercase; margin:0.85rem 0 0.3rem 0.45rem;'>"
+            f"letter-spacing:1px; color:#2563eb; text-transform:uppercase; margin:0.85rem 0 0.3rem 0.35rem;'>"
             f"{grp['num']} — {grp['title']}</div>",
             unsafe_allow_html=True,
         )
@@ -134,7 +134,7 @@ with st.sidebar:
 
     st.markdown("---")
 
-    # Compact Cognitive & Project Status Card
+    # Compact Cognitive & Project Status Card (Light Editorial)
     logs = load_logs()
     if logs:
         stats = compute_stats(logs)
@@ -145,16 +145,10 @@ with st.sidebar:
             weakest = min(skills.items(), key=lambda x: x[1]["mastery_score"])
             weakest_txt = f"Weakest: {weakest[0]} ({round(weakest[1]['mastery_score'], 2)})"
         st.markdown(
-            f"""
-            <div style="background:rgba(21,24,34,0.85); border:1px solid rgba(255,255,255,0.08);
-                        border-radius:14px; padding:10px 12px; font-size:0.75rem; color:#9ca3b8;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                    <span>CSI <b style="color:#f3c63f;">{scores['csi']}</b></span>
-                    <span>Depth <b style="color:#a78bfa;">{scores['depth_score']}</b></span>
-                </div>
-                <div style="font-size:0.70rem; color:#666e85;">{len(logs)} interactions • {weakest_txt}</div>
-            </div>
-            """,
+            '<div style="background:#f8f9fb; border:1px solid #e5e7eb; border-radius:12px; padding:10px 12px; font-size:0.75rem; color:#475569;">'
+            f'<div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>CSI <b style="color:#0f172a;">{scores["csi"]}</b></span><span>Depth <b style="color:#2563eb;">{scores["depth_score"]}</b></span></div>'
+            f'<div style="font-size:0.70rem; color:#64748b;">{len(logs)} interactions • {weakest_txt}</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -204,13 +198,13 @@ inject_floating_assistant(model=FLOATING_ASSISTANT_MODEL, current_page=page_name
 
 # ── FLOATING CAPSULE TOP BAR (On sub-pages for 1-click Home return) ─────────
 if page_name != "Home":
-    tb1, tb2, tb3 = st.columns([0.9, 3.2, 1.0])
+    tb1, tb2, tb3 = st.columns([0.95, 3.1, 1.0])
     if tb1.button("← Studio Home", key="top_back_home", use_container_width=True):
         navigate_to("Home")
     with tb2:
         st.markdown(
-            f"<div style='padding-top:7px; font-size:0.80rem; color:#8b93ab;'>"
-            f"CHANDU AI LAB &nbsp;/&nbsp; <b style='color:#f4f6fb;'>{page_name}</b></div>",
+            f"<div style='padding-top:8px; font-size:0.82rem; color:#64748b;'>"
+            f"CK LABS &nbsp;/&nbsp; <b style='color:#0f172a;'>{page_name}</b></div>",
             unsafe_allow_html=True,
         )
     if tb3.button("⚡ Ops Hub", key="top_quick_ops", use_container_width=True):

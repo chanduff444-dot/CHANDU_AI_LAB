@@ -1,11 +1,14 @@
 """
-Chandu AI Lab — AWSMD-Inspired Atmospheric Dark Design System
-=============================================================
-Built for long coding sessions with agency-grade editorial polish:
-  - Deep carbon-obsidian canvas (#0b0c10) with soft ambient radial gradient mist
-  - Oversized tight-tracked display typography (Plus Jakarta Sans + Space Grotesk + JetBrains Mono)
-  - Generously rounded elevated surfaces (20-26px) & pill-shaped controls (999px)
-  - Smooth hover micro-interactions & unified dark styling across all 19 pages
+CK LABS (Chandu AI Lab) — AWSMD Architectural White Editorial Design System
+===========================================================================
+Exact crisp white editorial studio palette:
+  - Canvas:       #f8f9fb (soft architectural alabaster)
+  - Surfaces:     #ffffff (pure white elevated cards with 1px #e5e7eb hairlines)
+  - Primary Ink:  #0f172a (deep slate-black)
+  - Secondary:    #475569 (editorial slate)
+  - Accent Blue:  #2563eb (electric royal cobalt)
+  - Primary CTA:  #0b1528 (midnight navy solid pill)
+  - Typography:   Plus Jakarta Sans + Space Grotesk + JetBrains Mono
 """
 
 from __future__ import annotations
@@ -20,35 +23,32 @@ def apply_theme() -> None:
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
         :root {
-            --bg:             #07080c;
-            --bg-elevated:    #0f1118;
-            --surface:        #131620;
-            --surface2:       #181c28;
-            --surface3:       #222736;
-            --border:         rgba(255, 255, 255, 0.08);
-            --border-strong:  rgba(255, 255, 255, 0.14);
+            --bg:             #f8f9fb;
+            --bg-elevated:    #ffffff;
+            --surface:        #ffffff;
+            --surface2:       #f1f4f9;
+            --surface3:       #e5eaf2;
+            --border:         #e5e7eb;
+            --border-strong:  #d1d5db;
 
-            --accent:         #e11d38;   /* CK Labs Crimson Orbital Red */
-            --accent-blue:    #cbd5e1;   /* Brushed Chrome Silver */
-            --accent-gold:    #f3c63f;   /* Highlight Gold */
-            --accent-mint:    #34d399;   /* Crisp Emerald */
-            --accent-coral:   #fb7185;   /* Alert Coral */
+            --navy:           #0b1528;
+            --accent:         #2563eb;
+            --accent-hover:   #1d4ed8;
+            --blue:           #2563eb;
+            --teal:           #0d9488;
+            --green:          #16a34a;
+            --red:            #dc2626;
+            --amber:          #d97706;
+            --purple:         #7c3aed;
 
-            --blue:           #60a5fa;
-            --teal:           #34d399;
-            --green:          #34d399;
-            --red:            #fb7185;
-            --amber:          #f3c63f;
-            --purple:         #a78bfa;
-
-            --text:           #f4f6fb;
-            --text-2:         #9ca3b8;
-            --text-3:         #666e85;
+            --text:           #0f172a;
+            --text-2:         #475569;
+            --text-3:         #64748b;
 
             --radius-sm:      10px;
-            --radius-md:      16px;
-            --radius-lg:      22px;
-            --radius-xl:      28px;
+            --radius-md:      14px;
+            --radius-lg:      18px;
+            --radius-xl:      24px;
             --radius-pill:    999px;
 
             --font:           'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -56,25 +56,20 @@ def apply_theme() -> None:
             --font-mono:      'JetBrains Mono', monospace;
         }
 
-        /* ── Atmospheric Dark Canvas (Eye-Friendly for Long Sessions) ── */
         html, body, [class*="css"] {
             font-family: var(--font) !important;
             color: var(--text) !important;
         }
 
         .stApp {
-            background:
-                radial-gradient(880px 480px at 14% -8%, rgba(225, 29, 56, 0.13), transparent 62%),
-                radial-gradient(760px 440px at 88% 4%, rgba(203, 213, 225, 0.07), transparent 58%),
-                radial-gradient(600px 380px at 52% 96%, rgba(225, 29, 56, 0.05), transparent 62%),
-                var(--bg) !important;
+            background: var(--bg) !important;
         }
 
         #MainMenu, footer, header { visibility: hidden; }
         .stDeployButton { display: none !important; }
 
         .block-container {
-            padding-top: 1.5rem !important;
+            padding-top: 1.15rem !important;
             padding-bottom: 3rem !important;
             max-width: 1380px !important;
         }
@@ -90,18 +85,10 @@ def apply_theme() -> None:
             padding-bottom: 0 !important;
         }
 
-        h2 {
+        h2, h3, h4 {
             font-family: var(--font-display) !important;
-            font-size: 1.3rem !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
             letter-spacing: -0.025em !important;
-            color: var(--text) !important;
-        }
-
-        h3, h4 {
-            font-family: var(--font-display) !important;
-            font-weight: 600 !important;
-            letter-spacing: -0.015em !important;
             color: var(--text) !important;
         }
 
@@ -113,185 +100,183 @@ def apply_theme() -> None:
             font-family: var(--font-mono) !important;
         }
 
-        /* ── Minimalist Glass Sidebar ─────────────────────────────────── */
+        /* ── Clean Light Architectural Sidebar ────────────────────────── */
         section[data-testid="stSidebar"] {
-            background: rgba(14, 16, 24, 0.94) !important;
+            background: #ffffff !important;
             border-right: 1px solid var(--border) !important;
-            backdrop-filter: blur(18px) !important;
         }
 
         section[data-testid="stSidebar"] .stButton > button {
             background: transparent !important;
             border: 1px solid transparent !important;
-            color: var(--text-2) !important;
-            border-radius: var(--radius-pill) !important;
-            padding: 0.44rem 0.9rem !important;
+            color: #334155 !important;
+            border-radius: 10px !important;
+            padding: 0.42rem 0.85rem !important;
             font-size: 0.84rem !important;
             font-weight: 500 !important;
             justify-content: flex-start !important;
             text-align: left !important;
-            transition: all 0.18s ease !important;
+            transition: all 0.16s ease !important;
+            box-shadow: none !important;
         }
 
         section[data-testid="stSidebar"] .stButton > button:hover {
-            background: rgba(255, 255, 255, 0.06) !important;
-            border-color: var(--border) !important;
-            color: var(--text) !important;
-            transform: translateX(3px);
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            transform: translateX(2px);
         }
 
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(225, 29, 56, 0.26), rgba(159, 18, 57, 0.16)) !important;
-            border: 1px solid rgba(225, 29, 56, 0.55) !important;
+            background: #0b1528 !important;
+            border: 1px solid #0b1528 !important;
             color: #ffffff !important;
-            font-weight: 700 !important;
-            box-shadow: 0 4px 18px rgba(225, 29, 56, 0.18) !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 12px rgba(11, 21, 40, 0.16) !important;
         }
 
-        /* ── Pill Buttons (CK Labs Capsule Style) ─────────────────────── */
+        /* ── Crisp AWSMD Buttons ──────────────────────────────────────── */
         .stButton > button, .stDownloadButton > button {
-            background: var(--surface2) !important;
-            color: var(--text) !important;
-            border: 1px solid var(--border-strong) !important;
-            border-radius: var(--radius-pill) !important;
-            padding: 0.52rem 1.2rem !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 10px !important;
+            padding: 0.50rem 1.15rem !important;
             font-family: var(--font) !important;
-            font-size: 0.86rem !important;
+            font-size: 0.85rem !important;
             font-weight: 600 !important;
             letter-spacing: -0.01em !important;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            transition: all 0.16s ease !important;
         }
 
         .stButton > button:hover, .stDownloadButton > button:hover {
-            transform: translateY(-2px);
-            border-color: rgba(225, 29, 56, 0.58) !important;
-            background: #202536 !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+            transform: translateY(-1px);
+            border-color: #2563eb !important;
+            color: #2563eb !important;
+            background: #f8faff !important;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.10) !important;
         }
 
         .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #e11d38 0%, #be123c 100%) !important;
+            background: #0b1528 !important;
             color: #ffffff !important;
-            border: none !important;
-            font-weight: 700 !important;
-            box-shadow: 0 6px 22px rgba(225, 29, 56, 0.30) !important;
+            border: 1px solid #0b1528 !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 14px rgba(11, 21, 40, 0.18) !important;
         }
 
         .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
-            filter: brightness(1.10);
-            box-shadow: 0 10px 28px rgba(225, 29, 56, 0.45) !important;
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28) !important;
         }
 
-        /* ── Capsule Tabs ─────────────────────────────────────────────── */
+        /* ── Editorial Pill Tabs ──────────────────────────────────────── */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 8px !important;
-            background: rgba(19, 22, 32, 0.90) !important;
+            gap: 6px !important;
+            background: #ffffff !important;
             border: 1px solid var(--border) !important;
-            border-radius: var(--radius-pill) !important;
-            padding: 5px !important;
+            border-radius: 12px !important;
+            padding: 4px !important;
             width: fit-content !important;
         }
 
         .stTabs [data-baseweb="tab"] {
-            border-radius: var(--radius-pill) !important;
-            padding: 8px 18px !important;
+            border-radius: 9px !important;
+            padding: 7px 16px !important;
             font-size: 0.84rem !important;
             font-weight: 600 !important;
-            color: var(--text-2) !important;
+            color: #475569 !important;
             border: none !important;
             background: transparent !important;
-            transition: all 0.18s ease !important;
         }
 
         .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, rgba(225, 29, 56, 0.28), rgba(159, 18, 57, 0.18)) !important;
+            background: #0b1528 !important;
             color: #ffffff !important;
-            box-shadow: 0 2px 12px rgba(225, 29, 56, 0.22) !important;
         }
 
         .stTabs [data-baseweb="tab-highlight"] {
             display: none !important;
         }
 
-        /* ── Inputs, Textareas, Selectboxes, Expanders ────────────────── */
+        /* ── Clean Light Inputs, Selectboxes & Expanders ──────────────── */
         .stTextInput > div > div,
         .stTextArea > div > div,
         .stNumberInput > div > div,
         .stSelectbox > div > div,
         .stMultiSelect > div > div {
-            background: var(--surface) !important;
-            border: 1px solid var(--border-strong) !important;
-            border-radius: 14px !important;
-            color: var(--text) !important;
+            background: #ffffff !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 10px !important;
+            color: #0f172a !important;
         }
 
         .stTextInput > div > div:focus-within,
         .stTextArea > div > div:focus-within,
         .stSelectbox > div > div:focus-within {
-            border-color: var(--accent) !important;
-            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15) !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
         }
 
         details[data-testid="stExpander"] {
-            background: rgba(21, 24, 34, 0.78) !important;
+            background: #ffffff !important;
             border: 1px solid var(--border) !important;
-            border-radius: var(--radius-md) !important;
+            border-radius: 14px !important;
             overflow: hidden !important;
         }
 
-        /* ── Metrics & DataFrames ─────────────────────────────────────── */
+        /* ── Metrics, DataFrames & Chat ───────────────────────────────── */
         [data-testid="stMetric"] {
-            background: var(--surface) !important;
+            background: #ffffff !important;
             border: 1px solid var(--border) !important;
-            border-radius: var(--radius-md) !important;
+            border-radius: 14px !important;
             padding: 0.85rem 1rem !important;
         }
 
         [data-testid="stDataFrame"] {
             border: 1px solid var(--border) !important;
-            border-radius: var(--radius-md) !important;
+            border-radius: 14px !important;
             overflow: hidden !important;
         }
 
-        /* ── Progress Bar (Chandu Signature Gold) ─────────────────────── */
+        [data-testid="stChatMessage"] {
+            background: #ffffff !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 16px !important;
+            padding: 1rem 1.25rem !important;
+            margin-bottom: 0.75rem !important;
+        }
+
+        /* ── Cobalt Progress Bar ──────────────────────────────────────── */
         .stProgress > div > div {
-            background: linear-gradient(90deg, #9f1239, #e11d38, #f8fafc) !important;
+            background: linear-gradient(90deg, #0b1528, #2563eb, #60a5fa) !important;
             border-radius: var(--radius-pill) !important;
-            box-shadow: 0 0 12px rgba(225, 29, 56, 0.42) !important;
         }
 
         .stProgress > div {
-            background: var(--surface3) !important;
+            background: #e2e8f0 !important;
             border-radius: var(--radius-pill) !important;
-        }
-
-        /* ── Chat Messages ────────────────────────────────────────────── */
-        [data-testid="stChatMessage"] {
-            background: rgba(21, 24, 34, 0.76) !important;
-            border: 1px solid var(--border) !important;
-            border-radius: var(--radius-lg) !important;
-            padding: 1rem 1.25rem !important;
-            margin-bottom: 0.75rem !important;
         }
 
         hr {
             border-color: var(--border) !important;
         }
 
-        /* ── Custom AWSMD Bento Cards ─────────────────────────────────── */
-        .awsmd-card {
-            background: linear-gradient(155deg, rgba(26, 30, 44, 0.92), rgba(17, 20, 30, 0.94));
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 22px;
-            padding: 1.35rem 1.4rem;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-            position: relative;
-            overflow: hidden;
+        /* ── AWSMD White Module Cards ─────────────────────────────────── */
+        .awsmd-white-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 1.15rem 1.25rem;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
         }
-        .awsmd-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(225, 29, 56, 0.48);
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
+        .awsmd-white-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
         }
         </style>
         """,
@@ -300,63 +285,39 @@ def apply_theme() -> None:
 
 
 def page_header(badge: str, title: str, subtitle: str = "") -> None:
-    """Editorial AWSMD-style module header with pill eyebrow badge & display typography."""
+    """Crisp AWSMD White Editorial page header."""
     sub_html = (
-        f'<div style="font-size:0.92rem; color:#9ca3b8; margin-top:6px; max-width:780px; line-height:1.5;">{subtitle}</div>'
+        f'<div style="font-size:0.92rem; color:#475569; margin-top:6px; max-width:780px; line-height:1.55;">{subtitle}</div>'
         if subtitle
         else ""
     )
     st.markdown(
-        f'<div style="background:linear-gradient(135deg, rgba(20,23,34,0.92) 0%, rgba(11,12,18,0.96) 72%, rgba(45,10,18,0.72) 100%); '
-        f'border:1px solid rgba(255,255,255,0.09); border-radius:24px; padding:1.4rem 1.7rem; margin-bottom:1.35rem; position:relative; overflow:hidden;">'
-        f'<div style="position:absolute; top:-40px; right:-40px; width:200px; height:200px; background:radial-gradient(circle, rgba(225,29,56,0.22), transparent 70%); pointer-events:none;"></div>'
-        f'<div style="display:inline-flex; align-items:center; gap:6px; font-size:0.70rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; '
-        f'color:#fda4af; background:rgba(225,29,56,0.14); border:1px solid rgba(225,29,56,0.38); padding:4px 12px; border-radius:999px; margin-bottom:0.65rem;">● {badge}</div>'
-        f'<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:1.85rem; font-weight:700; color:#f8fafc; letter-spacing:-0.035em; line-height:1.15;">{title}</div>'
+        '<div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:20px; padding:1.4rem 1.75rem; '
+        'margin-bottom:1.35rem; box-shadow:0 2px 12px rgba(15,23,42,0.03);">'
+        f'<div style="display:inline-flex; align-items:center; gap:8px; font-family:\'JetBrains Mono\',monospace; '
+        f'font-size:0.70rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#2563eb; margin-bottom:0.45rem;">'
+        f'<span style="display:inline-block; width:18px; height:2px; background:#2563eb;"></span> {badge}</div>'
+        f'<div style="font-family:\'Space Grotesk\',\'Plus Jakarta Sans\',sans-serif; font-size:1.95rem; font-weight:700; '
+        f'color:#0f172a; letter-spacing:-0.035em; line-height:1.15;">{title}</div>'
         f'{sub_html}</div>',
         unsafe_allow_html=True,
     )
 
 
-def stat_card(label: str, value: str, color: str = "#a78bfa") -> None:
-    """Elevated dark-glass KPI card with subtle ambient corner glow."""
+def stat_card(label: str, value: str, color: str = "#2563eb") -> None:
+    """Clean elevated white KPI card matching AWSMD editorial geometry."""
     st.markdown(
-        f"""
-        <div class="awsmd-card" style="padding:1.15rem 1.3rem;">
-            <div style="
-                position:absolute; top:-22px; right:-22px; width:96px; height:96px;
-                background: radial-gradient(circle, {color}38, transparent 70%);
-                pointer-events:none;
-            "></div>
-            <div style="
-                font-size:0.68rem; font-weight:700; color:#8b93ab;
-                text-transform:uppercase; letter-spacing:1.1px; margin-bottom:0.45rem;
-            ">{label}</div>
-            <div style="
-                font-family:'Space Grotesk', sans-serif;
-                font-size:1.85rem; font-weight:700; color:{color};
-                letter-spacing:-0.03em; line-height:1.05;
-            ">{value}</div>
-        </div>
-        """,
+        '<div class="awsmd-white-card" style="padding:1.05rem 1.25rem;">'
+        f'<div style="font-size:0.68rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.4rem;">{label}</div>'
+        f'<div style="font-family:\'Space Grotesk\',sans-serif; font-size:1.85rem; font-weight:700; color:{color}; letter-spacing:-0.03em; line-height:1.05;">{value}</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
 
-def tag(text: str, color: str = "#a78bfa") -> None:
+def tag(text: str, color: str = "#2563eb") -> None:
     st.markdown(
-        f"""
-        <span style="
-            display:inline-block;
-            background:{color}22;
-            color:{color};
-            border:1px solid {color}55;
-            font-size:0.72rem;
-            font-weight:700;
-            padding:3px 11px;
-            border-radius:999px;
-            letter-spacing:0.3px;
-        ">{text}</span>
-        """,
+        f'<span style="display:inline-block; background:{color}14; color:{color}; border:1px solid {color}38; '
+        f'font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:999px; letter-spacing:0.3px;">{text}</span>',
         unsafe_allow_html=True,
     )
