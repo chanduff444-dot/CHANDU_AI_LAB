@@ -40,6 +40,7 @@ import psutil
 import requests
 
 from core.olap_warehouse import log_feature_access, run_etl
+from core.runtime_mode import is_cloud_environment
 
 OPS_DB_PATH = Path("data") / "warehouse" / "ops_hub.db"
 DEFAULT_OLLAMA_BASE = "http://localhost:11434"
@@ -416,6 +417,8 @@ class AIOperationsHub:
     ) -> OpsTask:
         if task_type not in TASK_EXECUTORS:
             raise ValueError(f"Unknown task_type: {task_type}")
+        if is_cloud_environment() and task_type in ("shell_task", "ollama_infer"):
+            raise PermissionError(f"Task type '{task_type}' is disabled on public Cloud Showcase.")
         tid = f"T-{uuid.uuid4().hex[:6].upper()}"
         deps = list(depends_on or [])
         task = OpsTask(

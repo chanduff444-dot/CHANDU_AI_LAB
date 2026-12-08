@@ -4,20 +4,24 @@
 [![Chandu AI Lab CI](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml/badge.svg)](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=chanduff444-dot/CHANDU_AI_LAB&branch=main&mainModule=lab_app.py)
 
-> A self-aware AI & 3D Studio workspace that runs both as a **Native Desktop AI OS** (`desktop_app.py` / `start_ck_desktop.bat` harnessing GPU & 24-core CPU) and a **Public Streamlit Web App** (`lab_app.py`). Tracks cognitive growth, builds 3D/2D games, analyzes usage via a 3D OLAP Warehouse, renders HD MP4 videos, and explores formal Turing Machines & Compilers.
+> A dual-runtime AI & 3D Studio workspace:
+> - **Public Web Showcase (`lab_app.py` on Streamlit Cloud):** 11 live, 100% browser-safe interactive compute labs (3D/2D Game Lab Engine, RL Snake + NN Visualiser, 3D OLAP Warehouse, Turing Machine Lab, Automata Workbench, Physics Engine, NLE Video Studio, Parallel Ops Hub, Experiment Lab & System Dashboard) — zero API keys required.
+> - **Native Desktop AI Lab OS (`desktop_app.py` / `start_ck_desktop.bat`):** Full 20-module local FastAPI Desktop App harnessing NVIDIA RTX GPU, 24-core Numba/PyTorch compute, local Ollama LLMs, ChromaDB Vector RAG, Multi-Agent Builder & OS DevTools.
 
 ---
 
 ## Quick Start
 
-### 1. Deploy / View Public Web App (Streamlit Community Cloud)
-Click **[Open in Streamlit](https://share.streamlit.io/deploy?repository=chanduff444-dot/CHANDU_AI_LAB&branch=main&mainModule=lab_app.py)** (`main` branch · `lab_app.py`) or run locally:
+### 1. View Public Web Showcase (Streamlit Community Cloud)
+Live Showcase: **[chanduff444-dot-chandu-ai-lab-lab-app-bo4fui.streamlit.app](https://chanduff444-dot-chandu-ai-lab-lab-app-bo4fui.streamlit.app/)** (`main` branch · `lab_app.py`)  
+Or run the Web Showcase locally:
 ```bash
 pip install -r requirements.txt
 streamlit run lab_app.py
+# Pass CK_SHOWCASE_MODE=0 locally to unlock legacy 20-module Streamlit mode
 ```
 
-### 2. Run Full GPU + Multi-Core Desktop AI OS (Local)
+### 2. Run Full 20-Module GPU + Local Ollama Desktop AI OS
 ```bash
 pip install -r requirements-desktop.txt
 python desktop_app.py   # or double-click start_ck_desktop.bat on Windows

@@ -18,13 +18,19 @@ import streamlit as st
 # ═══════════════════════════════════════════════════════════════════════════
 
 def load_dqn_weights(path="data/models/snake_dqn.npz"):
-    if not os.path.exists(path):
-        return None
-    d = np.load(path)
+    target = path
+    if not os.path.exists(target):
+        bundled = os.path.join("assets", "pretrained", "snake_dqn.npz")
+        if os.path.exists(bundled):
+            target = bundled
+        else:
+            return None
+    d = np.load(target)
     return {
         "W1": d["W1"], "b1": d["b1"],
         "W2": d["W2"], "b2": d["b2"],
         "W3": d["W3"], "b3": d["b3"],
+        "_source": target,
     }
 
 
@@ -323,6 +329,8 @@ def show_nn_visualiser_page(page_header):
         f"**Output:** 3 actions"
     )
     st.markdown(arch)
+    if str(weights.get("_source", "")).startswith("assets"):
+        st.caption("Loaded bundled pre-trained Snake DQN weights (`assets/pretrained/snake_dqn.npz`). Train a custom run in **Game Lab** anytime to override.")
     st.divider()
 
     # ── Tabs ──────────────────────────────────────────────────

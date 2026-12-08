@@ -674,5 +674,57 @@ class TestChanduCore(unittest.TestCase):
             th.join(timeout=3.0)
 
 
+class ShowcaseModeTests(unittest.TestCase):
+    def test_showcase_module_groups_and_route_guard(self):
+        from core.runtime_mode import SHOWCASE_ALLOWED_PAGES, is_showcase_mode
+        from pages.home import DESKTOP_EXCLUSIVE_MODULES, SHOWCASE_MODULE_GROUPS
+
+        keys = [item[0] for grp in SHOWCASE_MODULE_GROUPS for item in grp["items"]]
+        self.assertEqual(len(keys), 11)
+        self.assertEqual(len(DESKTOP_EXCLUSIVE_MODULES), 9)
+        for blocked in ("Tool System", "Brain", "Builder", "Knowledge", "GitHub", "AI File Assistant"):
+            self.assertNotIn(blocked, keys)
+            self.assertNotIn(blocked, SHOWCASE_ALLOWED_PAGES)
+        self.assertIn("Home", SHOWCASE_ALLOWED_PAGES)
+        self.assertTrue(is_showcase_mode())
+
+    def test_pretrained_dqn_fallback_loads(self):
+        from nn_visualiser import forward_pass, load_dqn_weights
+
+        weights = load_dqn_weights(path=str(Path(self.id()).parent / "__missing_dqn__.npz"))
+        self.assertIsNotNone(weights)
+        self.assertIn("W1", weights)
+        self.assertIn("W2", weights)
+        self.assertIn("W3", weights)
+        acts = forward_pass(weights, [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0])
+        self.assertEqual(len(acts), 4)
+        self.assertEqual(len(acts[-1]), 3)
+
+    def test_physics_nlp_command_parser(self):
+        from physics_page import parse_physics_command
+
+        self.assertEqual(parse_physics_command("make it rain balls"), "rain")
+        self.assertEqual(parse_physics_command("add 25 boxes"), "add 25 boxes")
+        self.assertEqual(parse_physics_command("simulate zero gravity"), "zero gravity")
+        self.assertEqual(parse_physics_command("show a pendulum"), "pendulum")
+        self.assertEqual(parse_physics_command("make everything explode"), "explode")
+
+    def test_ops_hub_blocks_shell_task_on_cloud(self):
+        from unittest.mock import patch
+
+        from core.ops_hub import AIOperationsHub
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            hub = AIOperationsHub(db_path=Path(tmpdir) / "ops_test.db", max_workers=2)
+            try:
+                with patch("core.ops_hub.is_cloud_environment", return_value=True):
+                    with self.assertRaises(PermissionError):
+                        hub.submit_task("Unsafe Shell", "shell_task", {"command": "echo hi"})
+                    with self.assertRaises(PermissionError):
+                        hub.submit_task("Cloud Ollama", "ollama_infer", {"model": "mistral", "prompt": "hi"})
+            finally:
+                hub._pool.shutdown(wait=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -86,18 +86,20 @@ def _make_agent(algo_key, grid_size, lr, gamma, epsilon_decay):
             epsilon=0.0, epsilon_min=0.0,
             epsilon_decay=epsilon_decay,
         )
-        path = "data/models/snake_dqn.npz"
-        if os.path.exists(path):
-            agent.load(path)
+        for candidate in ("data/models/snake_dqn.npz", os.path.join("assets", "pretrained", "snake_dqn.npz")):
+            if os.path.exists(candidate):
+                agent.load(candidate)
+                break
     else:
         agent = QLearningAgent(
             lr=lr, gamma=gamma,
             epsilon=0.0, epsilon_min=0.0,
             epsilon_decay=epsilon_decay,
         )
-        path = "data/models/snake_q_table.json"
-        if os.path.exists(path):
-            agent.load(path)
+        for candidate in ("data/models/snake_q_table.json", os.path.join("assets", "pretrained", "snake_q_table.json")):
+            if os.path.exists(candidate):
+                agent.load(candidate)
+                break
     agent.epsilon = 0.0   # pure exploitation in vs mode
     return agent
 

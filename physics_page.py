@@ -4,10 +4,64 @@ Add to app.py navigation: "⚛ Physics"
 Then add the page block at the bottom of app.py.
 """
 
+import re
+
 import streamlit as st
 from langchain_ollama import OllamaLLM
 
+from core.runtime_mode import is_showcase_mode
 from physics_html import PHYSICS_HTML
+
+
+def parse_physics_command(user_text: str) -> str:
+    """Translate natural-language physics requests into simulator commands locally."""
+    text = re.sub(r"\s+", " ", (user_text or "").strip().lower())
+    if not text:
+        return "add 10 balls"
+
+    # Explicit scene / action presets first
+    if any(k in text for k in ("pendulum", "swing", "cradle")):
+        return "pendulum"
+    if any(k in text for k in ("domino", "chain reaction", "topple")):
+        return "dominos"
+    if any(k in text for k in ("stack", "tower", "pyramid", "blocks")):
+        return "stack"
+    if any(k in text for k in ("orbit", "planet", "solar", "satellite", "attractor")):
+        return "orbit"
+    if any(k in text for k in ("explod", "blast", "boom", "burst", "shockwave")):
+        return "explode"
+    if any(k in text for k in ("rain", "storm", "shower", "drizzle")):
+        return "rain"
+    if any(k in text for k in ("clear", "reset canvas", "wipe", "empty")):
+        return "clear"
+
+    # Gravity / time controls
+    if any(k in text for k in ("zero g", "zero gravity", "no gravity", "weightless", "float")):
+        return "zero gravity"
+    if any(k in text for k in ("reverse gravity", "invert gravity", "upside down", "antigravity", "anti-gravity")):
+        return "reverse gravity"
+    if any(k in text for k in ("max gravity", "heavy gravity", "high gravity", "super gravity")):
+        return "max gravity"
+    if "reset gravity" in text or "normal gravity" in text:
+        return "reset gravity"
+    if any(k in text for k in ("freeze", "pause", "stop motion")):
+        return "freeze"
+    if any(k in text for k in ("slow", "bullet time", "slow-mo")):
+        return "slow"
+    if any(k in text for k in ("fast", "speed up", "turbo")):
+        return "fast"
+    if any(k in text for k in ("max bounce", "bouncy", "elastic", "trampoline")):
+        return "max bounce"
+
+    # Spawn counts: add N balls / add N boxes
+    m_num = re.search(r"\b(\d{1,3})\b", text)
+    count = max(1, min(100, int(m_num.group(1)))) if m_num else 10
+    if any(k in text for k in ("box", "boxes", "cube", "cubes", "crate", "square")):
+        return f"add {count} boxes"
+    if any(k in text for k in ("ball", "balls", "sphere", "circle", "orb", "spawn", "drop", "add")):
+        return f"add {count} balls"
+
+    return "add 10 balls"
 
 
 # ── AI Prompt → Physics Command translator ─────────────────────────────────────
@@ -55,28 +109,45 @@ def show_physics_page(page_header, MODEL_MAP):
 
     col_left, col_right = st.columns([3, 1])
 
+    showcase = is_showcase_mode()
+
     with col_right:
-        st.markdown("#### AI Control")
-        model_choice = st.selectbox(
-            "Model",
-            list(MODEL_MAP.keys()),
-            key="physics_model"
-        )
-        selected_model = MODEL_MAP[model_choice]
+        if showcase:
+            st.markdown("#### Smart Command Translator")
+            ai_input = st.text_area(
+                "Describe what you want",
+                placeholder="e.g.\n'make it rain balls'\n'add 25 boxes'\n'show me a pendulum'\n'simulate zero gravity'\n'make everything explode'",
+                height=120,
+                key="physics_ai_input"
+            )
 
-        ai_input = st.text_area(
-            "Describe what you want",
-            placeholder="e.g.\n'make it rain balls'\n'show me a pendulum'\n'simulate zero gravity'\n'make everything explode'",
-            height=120,
-            key="physics_ai_input"
-        )
+            if st.button("⚛ Translate", key="physics_ai_btn"):
+                if ai_input.strip():
+                    cmd = parse_physics_command(ai_input)
+                    st.code(cmd, language="text")
+                    st.info("Paste this command into the simulator's prompt bar on the left and click Run.")
+        else:
+            st.markdown("#### AI Control")
+            model_choice = st.selectbox(
+                "Model",
+                list(MODEL_MAP.keys()),
+                key="physics_model"
+            )
+            selected_model = MODEL_MAP[model_choice]
 
-        if st.button("⚛ Ask AI", key="physics_ai_btn"):
-            if ai_input.strip():
-                with st.spinner("Translating..."):
-                    cmd = ai_to_command(ai_input, selected_model)
-                st.code(cmd, language="text")
-                st.info("Copy this command into the simulator's prompt bar below.")
+            ai_input = st.text_area(
+                "Describe what you want",
+                placeholder="e.g.\n'make it rain balls'\n'show me a pendulum'\n'simulate zero gravity'\n'make everything explode'",
+                height=120,
+                key="physics_ai_input"
+            )
+
+            if st.button("⚛ Ask AI", key="physics_ai_btn"):
+                if ai_input.strip():
+                    with st.spinner("Translating..."):
+                        cmd = ai_to_command(ai_input, selected_model)
+                    st.code(cmd, language="text")
+                    st.info("Copy this command into the simulator's prompt bar below.")
 
         st.markdown("---")
         st.markdown("#### Quick Presets")

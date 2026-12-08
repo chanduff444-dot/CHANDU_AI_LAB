@@ -25,6 +25,8 @@ import streamlit as st
 import psutil
 import numpy as np
 
+from core.runtime_mode import is_showcase_mode
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Helpers
@@ -261,7 +263,10 @@ def show_system_dashboard_page(page_header):
                 unsafe_allow_html=True,
             )
     else:
-        st.info("No model usage data yet — start using the Brain page.")
+        if is_showcase_mode():
+            st.info("Local Ollama LLM call telemetry is tracked in the Desktop AI Lab App. Live container CPU, RAM, Disk, Processes, and Task Log are active above and below.")
+        else:
+            st.info("No model usage data yet — start using the Brain page.")
 
     st.divider()
 

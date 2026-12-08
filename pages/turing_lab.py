@@ -25,6 +25,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from core.olap_warehouse import log_feature_access
+from core.runtime_mode import is_showcase_mode
 from core.turing_engine import (
     TuringMachine,
     run_deterministic,
@@ -682,46 +683,52 @@ def show_turing_lab_page(page_header, stat_card):
     # TAB 4: CUSTOM 7-TUPLE MACHINE DESIGNER + OLLAMA GENERATOR
     # =========================================================================
     with tab_editor:
-        st.subheader("Generate Formal 7-Tuple TM from Plain English (Local Ollama)")
-        g1, g2, g3 = st.columns([2.6, 1.0, 1.0])
-        nl_spec = g1.text_input(
-            "Describe the Turing Machine",
-            placeholder="e.g. A deterministic TM that accepts binary strings with an even number of 1s",
-            key="tm_nl_spec",
-        )
-        nl_model = g2.selectbox("Ollama Model", ["mistral:latest", "llama3:latest", "qwen3:14b"], index=0, key="tm_nl_model")
-        with g3:
-            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            if st.button("Generate TM JSON", use_container_width=True, disabled=(not nl_spec.strip())):
-                prompt = (
-                    f"Design a formal single-tape DTM for: {nl_spec.strip()}.\n"
-                    "Return ONLY valid JSON with keys: name, description, machine_type ('DTM'), num_tapes (1), "
-                    "states (list), input_alphabet (list), tape_alphabet (list including '_'), blank ('_'), "
-                    "start_state, accept_state ('q_accept'), reject_state ('q_reject'), default_input, and "
-                    "transitions (list of {state, read, next_state, write, move} where move is 'L','R','S')."
-                )
-                with st.spinner(f"Generating formal 7-tuple machine with {nl_model}..."):
-                    try:
-                        resp = requests.post(
-                            "http://localhost:11434/api/chat",
-                            json={"model": nl_model, "messages": [{"role": "user", "content": prompt}], "stream": False},
-                            timeout=60,
-                        )
-                        resp.raise_for_status()
-                        txt = resp.json().get("message", {}).get("content", "")
-                        match = re.search(r"\{.*\}", txt, re.S)
-                        if not match:
-                            raise ValueError("Ollama did not return a JSON object.")
-                        gen_tm = TuringMachine.from_dict(json.loads(match.group(0)))
-                        st.session_state["tm_custom_override"] = gen_tm
-                        st.session_state["tm_input_str"] = gen_tm.default_input
-                        st.session_state["tm_run_sig"] = ""
-                        st.success(f"Generated & loaded: {gen_tm.name}")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Ollama TM generation failed: {exc}")
+        if is_showcase_mode():
+            st.info(
+                "Plain-English 7-Tuple TM synthesis via local Ollama is available in the Desktop AI Lab App. "
+                "Use the full 7-Tuple JSON Machine Designer below to create, edit, validate, and run any custom Turing Machine live."
+            )
+        else:
+            st.subheader("Generate Formal 7-Tuple TM from Plain English (Local Ollama)")
+            g1, g2, g3 = st.columns([2.6, 1.0, 1.0])
+            nl_spec = g1.text_input(
+                "Describe the Turing Machine",
+                placeholder="e.g. A deterministic TM that accepts binary strings with an even number of 1s",
+                key="tm_nl_spec",
+            )
+            nl_model = g2.selectbox("Ollama Model", ["mistral:latest", "llama3:latest", "qwen3:14b"], index=0, key="tm_nl_model")
+            with g3:
+                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                if st.button("Generate TM JSON", use_container_width=True, disabled=(not nl_spec.strip())):
+                    prompt = (
+                        f"Design a formal single-tape DTM for: {nl_spec.strip()}.\n"
+                        "Return ONLY valid JSON with keys: name, description, machine_type ('DTM'), num_tapes (1), "
+                        "states (list), input_alphabet (list), tape_alphabet (list including '_'), blank ('_'), "
+                        "start_state, accept_state ('q_accept'), reject_state ('q_reject'), default_input, and "
+                        "transitions (list of {state, read, next_state, write, move} where move is 'L','R','S')."
+                    )
+                    with st.spinner(f"Generating formal 7-tuple machine with {nl_model}..."):
+                        try:
+                            resp = requests.post(
+                                "http://localhost:11434/api/chat",
+                                json={"model": nl_model, "messages": [{"role": "user", "content": prompt}], "stream": False},
+                                timeout=60,
+                            )
+                            resp.raise_for_status()
+                            txt = resp.json().get("message", {}).get("content", "")
+                            match = re.search(r"\{.*\}", txt, re.S)
+                            if not match:
+                                raise ValueError("Ollama did not return a JSON object.")
+                            gen_tm = TuringMachine.from_dict(json.loads(match.group(0)))
+                            st.session_state["tm_custom_override"] = gen_tm
+                            st.session_state["tm_input_str"] = gen_tm.default_input
+                            st.session_state["tm_run_sig"] = ""
+                            st.success(f"Generated & loaded: {gen_tm.name}")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(f"Ollama TM generation failed: {exc}")
 
-        st.divider()
+            st.divider()
         st.subheader("Edit or Define Any Custom 7-Tuple Turing Machine (JSON)")
         raw_json = st.text_area(
             "Formal 7-Tuple JSON Definition",

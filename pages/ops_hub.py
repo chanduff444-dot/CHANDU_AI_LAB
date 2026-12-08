@@ -23,6 +23,7 @@ from core.ops_hub import (
     discover_local_ollama_models,
     get_system_telemetry,
 )
+from core.runtime_mode import is_showcase_mode
 
 
 @st.cache_resource
@@ -223,55 +224,62 @@ def show_ops_hub_page(page_header, stat_card):
     # TAB 2: PARALLEL LAUNCHER & MULTI-STAGE DAG BUILDER
     # =========================================================================
     with tab_launch:
+        showcase_ops = is_showcase_mode()
         st.subheader("1. 1-Click Adaptive Parallel DAG Pipeline (Real Multi-Stage Execution)")
         st.caption(
             "Launches **Stage 1 in parallel** (System Audit + Turing O(n²) vs O(n) Benchmark + Automata Regex→MinDFA), "
             "then **Stage 2** (OLAP ETL Sync) automatically fires once Stage 1 completes, followed by **Stage 3** (Experiments PDF Report)!"
         )
         if st.button("Launch 3-Stage Parallel DAG Pipeline", type="primary", use_container_width=True):
-            t1 = hub.submit_task("System Hardware & Ollama Audit", "system_audit", priority="HIGH")
+            audit_label = "System Hardware & Runtime Audit" if showcase_ops else "System Hardware & Ollama Audit"
+            t1 = hub.submit_task(audit_label, "system_audit", priority="HIGH")
             t2 = hub.submit_task("Turing 1-Tape vs 2-Tape Benchmark", "turing_benchmark", {"max_half_len": 6}, priority="HIGH")
             t3 = hub.submit_task("Automata Regex→MinDFA Compile", "automata_compile", {"regex": "(a|b)*abb", "test_str": "aabb"}, priority="NORMAL")
             t4 = hub.submit_task("OLAP Star Schema ETL Sync", "olap_etl", priority="HIGH", depends_on=[t1.task_id, t2.task_id, t3.task_id])
             t5 = hub.submit_task("Experiments PDF Report Build", "pdf_report", priority="NORMAL", depends_on=[t4.task_id])
             st.success(f"Dispatched 5-task DAG: Stage 1 (`{t1.task_id}`, `{t2.task_id}`, `{t3.task_id}`) → Stage 2 (`{t4.task_id}`) → Stage 3 (`{t5.task_id}`)! Switch to **Live Mission Control** to watch them run!")
 
-        st.divider()
-        st.subheader("2. Parallel Multi-Model LLM Fan-Out (Auto-Discovered Local Ollama Models)")
-        installed_models = discover_local_ollama_models()
-        if not installed_models:
-            st.info("No local Ollama models detected on `http://localhost:11434` right now. Start Ollama to enable Parallel Multi-Model Fan-Out.")
-        else:
-            fan_models = st.multiselect(
-                "Select Local Ollama Models to Run Simultaneously",
-                installed_models,
-                default=installed_models[: min(2, len(installed_models))],
-            )
-            fan_prompt = st.text_area(
-                "Prompt to Broadcast in Parallel",
-                placeholder="e.g. Compare deterministic vs nondeterministic Turing machines in 4 concise bullet points.",
-                height=80,
-                key="ops_fan_prompt",
-            )
-            if st.button("Fire Parallel Multi-Model Fan-Out", use_container_width=True, disabled=(not fan_models or not fan_prompt.strip())):
-                ids = []
-                for m in fan_models:
-                    t = hub.submit_task(
-                        name=f"LLM [{m}]",
-                        task_type="ollama_infer",
-                        params={"model": m, "prompt": fan_prompt.strip()},
-                        priority="HIGH",
-                        max_retries=1,
-                    )
-                    ids.append(t.task_id)
-                st.success(f"Launched {len(ids)} parallel Ollama workers: {', '.join(ids)}")
+        if not showcase_ops:
+            st.divider()
+            st.subheader("2. Parallel Multi-Model LLM Fan-Out (Auto-Discovered Local Ollama Models)")
+            installed_models = discover_local_ollama_models()
+            if not installed_models:
+                st.info("No local Ollama models detected on `http://localhost:11434` right now. Start Ollama to enable Parallel Multi-Model Fan-Out.")
+            else:
+                fan_models = st.multiselect(
+                    "Select Local Ollama Models to Run Simultaneously",
+                    installed_models,
+                    default=installed_models[: min(2, len(installed_models))],
+                )
+                fan_prompt = st.text_area(
+                    "Prompt to Broadcast in Parallel",
+                    placeholder="e.g. Compare deterministic vs nondeterministic Turing machines in 4 concise bullet points.",
+                    height=80,
+                    key="ops_fan_prompt",
+                )
+                if st.button("Fire Parallel Multi-Model Fan-Out", use_container_width=True, disabled=(not fan_models or not fan_prompt.strip())):
+                    ids = []
+                    for m in fan_models:
+                        t = hub.submit_task(
+                            name=f"LLM [{m}]",
+                            task_type="ollama_infer",
+                            params={"model": m, "prompt": fan_prompt.strip()},
+                            priority="HIGH",
+                            max_retries=1,
+                        )
+                        ids.append(t.task_id)
+                    st.success(f"Launched {len(ids)} parallel Ollama workers: {', '.join(ids)}")
 
         st.divider()
-        st.subheader("3. Dispatch Custom Real Lab Task (with Priority & DAG Dependency)")
+        sec_num = "2" if showcase_ops else "3"
+        st.subheader(f"{sec_num}. Dispatch Custom Real Lab Task (with Priority & DAG Dependency)")
         c1, c2, c3, c4 = st.columns([1.4, 1.2, 0.9, 1.3])
+        exec_choices = ["olap_etl", "turing_benchmark", "automata_compile", "video_render", "pdf_report", "system_audit"]
+        if not showcase_ops:
+            exec_choices.append("shell_task")
         job_type = c1.selectbox(
             "Task Executor",
-            ["olap_etl", "turing_benchmark", "automata_compile", "video_render", "pdf_report", "system_audit", "shell_task"],
+            exec_choices,
             index=0,
         )
         job_name = c2.text_input("Task Label", value=f"Run {job_type}")

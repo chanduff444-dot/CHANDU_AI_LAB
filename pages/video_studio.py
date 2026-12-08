@@ -20,6 +20,7 @@ from PIL import Image
 
 from config.models import MODEL_MAP
 from core.olap_warehouse import log_feature_access
+from core.runtime_mode import is_showcase_mode
 from core.video_audio import (
     CAPTION_STYLES,
     build_srt_from_timeline,
@@ -29,6 +30,7 @@ from core.video_audio import (
 )
 from core.video_engine import (
     THEMES,
+    _fallback_storyboard,
     check_ffmpeg,
     generate_storyboard_ollama,
     list_generated_videos,
@@ -699,7 +701,11 @@ def show_video_studio_page(page_header, stat_card):
     # TAB 2: AI STORYBOARD GENERATOR (CAN SEND DIRECTLY TO NLE TIMELINE!)
     # =========================================================================
     with tab_ai:
-        st.subheader("Generate AI Video Storyboard with Local Ollama")
+        showcase_vid = is_showcase_mode()
+        if showcase_vid:
+            st.subheader("Instant Motion Storyboard Generator")
+        else:
+            st.subheader("Generate AI Video Storyboard with Local Ollama")
         topic = st.text_area(
             "Video Prompt / Topic",
             value=st.session_state.get("vs_topic", ""),
@@ -708,20 +714,34 @@ def show_video_studio_page(page_header, stat_card):
         )
         st.session_state["vs_topic"] = topic
 
-        ac1, ac2, ac3, ac4 = st.columns(4)
-        ai_theme = ac1.selectbox("Theme", list(THEMES.keys()), index=0, key="ai_theme")
-        ai_scenes_n = ac2.slider("Scenes", 2, 7, 5, key="ai_scenes_n")
-        ai_sec = ac3.slider("Sec / Scene", 2.0, 6.0, 3.5, 0.5, key="ai_sec")
-        model_opts = list(dict.fromkeys(["mistral:latest", "llama3:latest", "qwen3:14b", *MODEL_MAP.values()]))
-        ai_model = ac4.selectbox("Ollama Model", model_opts, index=0, key="ai_model")
+        if showcase_vid:
+            ac1, ac2, ac3 = st.columns(3)
+            ai_theme = ac1.selectbox("Theme", list(THEMES.keys()), index=0, key="ai_theme")
+            ai_scenes_n = ac2.slider("Scenes", 2, 6, 4, key="ai_scenes_n")
+            ai_sec = ac3.slider("Sec / Scene", 2.0, 6.0, 3.5, 0.5, key="ai_sec")
+            ai_model = ""
+        else:
+            ac1, ac2, ac3, ac4 = st.columns(4)
+            ai_theme = ac1.selectbox("Theme", list(THEMES.keys()), index=0, key="ai_theme")
+            ai_scenes_n = ac2.slider("Scenes", 2, 7, 5, key="ai_scenes_n")
+            ai_sec = ac3.slider("Sec / Scene", 2.0, 6.0, 3.5, 0.5, key="ai_sec")
+            model_opts = list(dict.fromkeys(["mistral:latest", "llama3:latest", "qwen3:14b", *MODEL_MAP.values()]))
+            ai_model = ac4.selectbox("Ollama Model", model_opts, index=0, key="ai_model")
 
         ab1, ab2, ab3 = st.columns(3)
-        if ab1.button("Generate AI Storyboard", use_container_width=True) and topic.strip():
-            with st.spinner(f"Writing {ai_scenes_n}-scene script with {ai_model}..."):
-                scenes, src = generate_storyboard_ollama(topic.strip(), num_scenes=ai_scenes_n, model=ai_model)
+        if ab1.button("Generate Storyboard" if showcase_vid else "Generate AI Storyboard", use_container_width=True) and topic.strip():
+            if showcase_vid:
+                scenes = _fallback_storyboard(topic.strip(), num_scenes=ai_scenes_n)
+                src = "Instant Motion Template Engine"
                 st.session_state["vs_ai_scenes"] = scenes
                 st.session_state["vs_ai_src"] = src
-                st.toast(f"Storyboard generated via {src}")
+                st.toast(f"Storyboard ready via {src}")
+            else:
+                with st.spinner(f"Writing {ai_scenes_n}-scene script with {ai_model}..."):
+                    scenes, src = generate_storyboard_ollama(topic.strip(), num_scenes=ai_scenes_n, model=ai_model)
+                    st.session_state["vs_ai_scenes"] = scenes
+                    st.session_state["vs_ai_src"] = src
+                    st.toast(f"Storyboard generated via {src}")
 
         ai_scenes = st.session_state.get("vs_ai_scenes", [])
         if ab2.button("Send Scenes to NLE Timeline →", type="primary", use_container_width=True, disabled=(not ai_scenes)):
