@@ -2,8 +2,26 @@
 ### Personal AI Operating System · Intelligence Redefined
 
 [![Chandu AI Lab CI](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml/badge.svg)](https://github.com/chanduff444-dot/CHANDU_AI_LAB/actions/workflows/ci.yml)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=chanduff444-dot/CHANDU_AI_LAB&branch=main&mainModule=lab_app.py)
 
-> A self-aware AI workspace that tracks your cognitive growth, trains RL agents, builds apps, analyzes feature/memory usage through a live 3D OLAP Data Warehouse, edits HD MP4 videos, explores formal Turing Machines, and learns from your interactions — all running locally on Ollama.
+> A self-aware AI & 3D Studio workspace that runs both as a **Native Desktop AI OS** (`desktop_app.py` / `start_ck_desktop.bat` harnessing GPU & 24-core CPU) and a **Public Streamlit Web App** (`lab_app.py`). Tracks cognitive growth, builds 3D/2D games, analyzes usage via a 3D OLAP Warehouse, renders HD MP4 videos, and explores formal Turing Machines & Compilers.
+
+---
+
+## Quick Start
+
+### 1. Deploy / View Public Web App (Streamlit Community Cloud)
+Click **[Open in Streamlit](https://share.streamlit.io/deploy?repository=chanduff444-dot/CHANDU_AI_LAB&branch=main&mainModule=lab_app.py)** (`main` branch · `lab_app.py`) or run locally:
+```bash
+pip install -r requirements.txt
+streamlit run lab_app.py
+```
+
+### 2. Run Full GPU + Multi-Core Desktop AI OS (Local)
+```bash
+pip install -r requirements-desktop.txt
+python desktop_app.py   # or double-click start_ck_desktop.bat on Windows
+```
 
 ---
 
@@ -31,7 +49,9 @@ Every interaction is logged. Every session makes the system smarter about *you*.
 | 🔬 **Automata Workbench** | Compiler & Automata suite: Regex → ε-NFA → DFA → Minimized DFA, Pushdown Automata (animated LIFO stack), CFG Parse Trees & FIRST/FOLLOW sets |
 | **NC Neocortex** | Offline multimodal concept explainer with text, visual, narration, and HTML export |
 | ⚛️ **Physics** | Physics problem solver and explainer module |
-| 🎮 **Game Lab** | Train Q-Learning and DQN agents — watch them learn in real time |
+| 🎮 **Game Lab (RL)** | Train Q-Learning and DQN agents — watch them learn in real time |
+| 🕹️ **Game Lab Engine (3D & 2D)** | Multi-genre 3D & 2D scene editor, 12 3D models + `.OBJ` import, 22 components, physics, AI & standalone HTML5 export |
+| 🖥️ **Desktop AI OS** | Native FastAPI Desktop App (`desktop_app.py`) with RTX GPU telemetry, 24-core Numba/PyTorch compute & offline sync |
 | 🕸️ **NN Visualiser** | Interactive neural network architecture & layer visualiser |
 | 🖥️ **System Dashboard** | Real-time CPU, RAM, and runtime system monitor |
 | 🛠️ **Tool System** | AI-powered local tool execution and file generation |
