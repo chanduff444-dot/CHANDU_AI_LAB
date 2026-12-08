@@ -45,6 +45,21 @@ OBJECT_TAGS: List[str] = [
 
 SCENE_LAYERS: List[str] = ["Background", "Gameplay", "Foreground", "UI"]
 
+MESH_3D_MODELS: List[str] = [
+    "box",
+    "sphere",
+    "cylinder",
+    "cone",
+    "pyramid",
+    "torus",
+    "character_mech",
+    "car",
+    "drone",
+    "tree",
+    "tower",
+    "portal_3d",
+]
+
 # All 22 Engine Components with complete default properties
 COMPONENT_DEFAULTS: Dict[str, Dict[str, Any]] = {
     "Transform": {
@@ -54,7 +69,11 @@ COMPONENT_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "z": 0.0,
         "w": 64.0,
         "h": 48.0,
+        "d": 64.0,
         "rotation": 0.0,
+        "rot_x": 0.0,
+        "rot_y": 0.0,
+        "rot_z": 0.0,
         "scale_x": 1.0,
         "scale_y": 1.0,
         "pivot_x": 0.5,
@@ -74,12 +93,16 @@ COMPONENT_DEFAULTS: Dict[str, Dict[str, Any]] = {
     },
     "MeshRenderer": {
         "enabled": True,
-        "model": "box",  # box | pillar | prism | sphere
+        "model": "box",  # MESH_3D_MODELS or custom .obj
         "material": "architectural",
         "color": "#2563eb",
+        "accent_color": "#93c5fd",
         "top_color": "#93c5fd",
+        "emissive": 0.0,
+        "wireframe": False,
         "depth_z": 24.0,
         "texture_asset": "",
+        "custom_obj_asset": "",
     },
     "Camera": {
         "enabled": True,
@@ -112,9 +135,12 @@ COMPONENT_DEFAULTS: Dict[str, Dict[str, Any]] = {
     },
     "CharacterController": {
         "enabled": True,
-        "mode": "platformer",  # platformer | topdown | runner
+        "mode": "platformer",  # platformer | topdown | runner | 3d_third_person | 3d_first_person | 3d_vehicle | 3d_tower_defense
+        "camera_style": "third_person",
         "speed": 260.0,
+        "turn_speed": 145.0,
         "run_multiplier": 1.35,
+        "boost_mult": 1.6,
         "jump_force": 510.0,
         "gravity": 980.0,
         "double_jump": True,
@@ -417,6 +443,64 @@ BEHAVIOR_PRESETS: Dict[str, Dict[str, Any]] = {
             "SavePoint": {"save_slot": "checkpoint_1", "heal_on_touch": True},
         },
     },
+    "3D Player: Third-Person Explorer": {
+        "category": "3D",
+        "description": "3D Mech hero with orbit follow camera, jump, double-jump, and 3D bolt blaster.",
+        "tag": "Player",
+        "components": {
+            "MeshRenderer": {"model": "character_mech", "color": "#2563eb", "accent_color": "#93c5fd"},
+            "Rigidbody": {"is_static": False, "gravity_scale": 1.0},
+            "Collider": {"shape": "box", "is_trigger": False},
+            "CharacterController": {"mode": "3d_third_person", "camera_style": "third_person", "speed": 240.0, "jump_force": 480.0, "double_jump": True, "can_shoot": True},
+            "Health": {"current": 5, "maximum": 5, "respawn_on_zero": True},
+        },
+    },
+    "3D Player: First-Person FPS": {
+        "category": "3D",
+        "description": "First-person camera + aiming reticle, strafe movement, and rapid laser fire.",
+        "tag": "Player",
+        "components": {
+            "MeshRenderer": {"model": "character_mech", "color": "#0b1528", "accent_color": "#60a5fa"},
+            "Rigidbody": {"is_static": False, "gravity_scale": 1.0},
+            "Collider": {"shape": "box", "is_trigger": False},
+            "CharacterController": {"mode": "3d_first_person", "camera_style": "first_person", "speed": 250.0, "jump_force": 440.0, "can_shoot": True},
+            "Health": {"current": 6, "maximum": 6, "respawn_on_zero": True},
+        },
+    },
+    "3D Vehicle: Arcade Racer": {
+        "category": "3D",
+        "description": "3D racing car with steering physics, drift boost, and speedometer HUD.",
+        "tag": "Player",
+        "components": {
+            "MeshRenderer": {"model": "car", "color": "#fb8c6c", "accent_color": "#0b1528"},
+            "Rigidbody": {"is_static": False, "gravity_scale": 1.0},
+            "Collider": {"shape": "box", "is_trigger": False},
+            "CharacterController": {"mode": "3d_vehicle", "camera_style": "vehicle", "speed": 380.0, "turn_speed": 155.0, "boost_mult": 1.55, "can_shoot": False},
+            "Health": {"current": 5, "maximum": 5, "respawn_on_zero": True},
+        },
+    },
+    "3D Enemy: Sentinel Drone": {
+        "category": "3D",
+        "description": "Hovering 3D drone that patrols and chases player in 3D space.",
+        "tag": "Enemy",
+        "components": {
+            "MeshRenderer": {"model": "drone", "color": "#dc2626", "accent_color": "#fca5a5"},
+            "Rigidbody": {"is_static": False, "gravity_scale": 0.0},
+            "Collider": {"shape": "box", "is_trigger": False},
+            "EnemyController": {"ai_mode": "chase", "patrol_speed": 100.0, "patrol_range": 180.0, "chase_range": 360.0},
+            "Health": {"current": 3, "maximum": 3, "destroy_on_zero": True},
+        },
+    },
+    "3D Defense: Auto-Turret": {
+        "category": "3D",
+        "description": "Automated 3D defense tower that locks onto nearby enemy drones and fires lasers.",
+        "tag": "Door",
+        "components": {
+            "MeshRenderer": {"model": "tower", "color": "#0b1528", "accent_color": "#2563eb"},
+            "Collider": {"shape": "box", "is_trigger": False},
+            "EnemyController": {"ai_mode": "turret", "chase_range": 420.0, "shoot_interval": 1.15, "attack_damage": 1},
+        },
+    },
 }
 
 
@@ -502,6 +586,8 @@ def make_game_object(
     y: float = 100.0,
     w: Optional[float] = None,
     h: Optional[float] = None,
+    z: float = 0.0,
+    d: Optional[float] = None,
     **overrides: Any,
 ) -> Dict[str, Any]:
     """Create a GameObject dictionary with appropriate components attached."""
@@ -792,11 +878,243 @@ def make_game_object(
                 "ButtonUI": {"label": "Boost +10", "click_action": "add_score", "action_value": "10"},
             },
         },
+        # ── True 3D GameObject Presets ─────────────────────────────────────
+        "player_3d": {
+            "tag": "Player",
+            "layer": "Gameplay",
+            "w": 36.0,
+            "h": 64.0,
+            "d": 36.0,
+            "color": "#2563eb",
+            "accent": "#93c5fd",
+            "shape": "capsule",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "character_mech", "color": "#2563eb", "accent_color": "#93c5fd"},
+                "Rigidbody": {"is_static": False, "gravity_scale": 1.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+                "CharacterController": {"mode": "3d_third_person", "camera_style": "third_person", "speed": 240.0, "jump_force": 480.0, "double_jump": True, "can_shoot": True},
+                "Health": {"current": 5, "maximum": 5, "respawn_on_zero": True},
+            },
+        },
+        "car_3d": {
+            "tag": "Player",
+            "layer": "Gameplay",
+            "w": 52.0,
+            "h": 32.0,
+            "d": 84.0,
+            "color": "#fb8c6c",
+            "accent": "#0b1528",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "car", "color": "#fb8c6c", "accent_color": "#0b1528"},
+                "Rigidbody": {"is_static": False, "gravity_scale": 1.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+                "CharacterController": {"mode": "3d_vehicle", "camera_style": "vehicle", "speed": 380.0, "turn_speed": 155.0, "boost_mult": 1.6, "can_shoot": False},
+                "Health": {"current": 5, "maximum": 5, "respawn_on_zero": True},
+            },
+        },
+        "enemy_3d": {
+            "tag": "Enemy",
+            "layer": "Gameplay",
+            "w": 42.0,
+            "h": 42.0,
+            "d": 42.0,
+            "color": "#dc2626",
+            "accent": "#fca5a5",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "drone", "color": "#dc2626", "accent_color": "#fca5a5", "emissive": 0.15},
+                "Rigidbody": {"is_static": False, "gravity_scale": 0.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+                "EnemyController": {"ai_mode": "chase", "patrol_speed": 100.0, "patrol_range": 180.0, "chase_range": 360.0, "attack_damage": 1},
+                "Health": {"current": 3, "maximum": 3, "destroy_on_zero": True},
+            },
+        },
+        "tower_3d": {
+            "tag": "Door",
+            "layer": "Gameplay",
+            "w": 48.0,
+            "h": 88.0,
+            "d": 48.0,
+            "color": "#0b1528",
+            "accent": "#2563eb",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "tower", "color": "#0b1528", "accent_color": "#2563eb"},
+                "Rigidbody": {"is_static": True, "gravity_scale": 0.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+                "EnemyController": {"ai_mode": "turret", "chase_range": 420.0, "shoot_interval": 1.15, "attack_damage": 1},
+            },
+        },
+        "block_3d": {
+            "tag": "Ground",
+            "layer": "Gameplay",
+            "w": 220.0,
+            "h": 36.0,
+            "d": 220.0,
+            "color": "#1e293b",
+            "accent": "#64748b",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "box", "color": "#1e293b", "accent_color": "#64748b", "top_color": "#cbd5e1"},
+                "Rigidbody": {"is_static": True, "gravity_scale": 0.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+            },
+        },
+        "pillar_3d": {
+            "tag": "Ground",
+            "layer": "Gameplay",
+            "w": 56.0,
+            "h": 140.0,
+            "d": 56.0,
+            "color": "#2563eb",
+            "accent": "#93c5fd",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "cylinder", "color": "#2563eb", "accent_color": "#93c5fd"},
+                "Rigidbody": {"is_static": True, "gravity_scale": 0.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+            },
+        },
+        "tree_3d": {
+            "tag": "Default",
+            "layer": "Foreground",
+            "w": 58.0,
+            "h": 115.0,
+            "d": 58.0,
+            "color": "#16a34a",
+            "accent": "#86efac",
+            "shape": "circle",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "tree", "color": "#16a34a", "accent_color": "#86efac"},
+            },
+        },
+        "sphere_3d": {
+            "tag": "Default",
+            "layer": "Gameplay",
+            "w": 56.0,
+            "h": 56.0,
+            "d": 56.0,
+            "color": "#3b82f6",
+            "accent": "#dbeafe",
+            "shape": "circle",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "sphere", "color": "#3b82f6", "accent_color": "#dbeafe"},
+                "Collider": {"shape": "box", "is_trigger": False},
+            },
+        },
+        "pyramid_3d": {
+            "tag": "Ground",
+            "layer": "Gameplay",
+            "w": 84.0,
+            "h": 84.0,
+            "d": 84.0,
+            "color": "#f59e0b",
+            "accent": "#fde68a",
+            "shape": "diamond",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "pyramid", "color": "#f59e0b", "accent_color": "#fde68a"},
+                "Rigidbody": {"is_static": True, "gravity_scale": 0.0},
+                "Collider": {"shape": "box", "is_trigger": False},
+            },
+        },
+        "torus_3d": {
+            "tag": "Default",
+            "layer": "Gameplay",
+            "w": 64.0,
+            "h": 64.0,
+            "d": 64.0,
+            "color": "#8b5cf6",
+            "accent": "#ddd6fe",
+            "shape": "circle",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "torus", "color": "#8b5cf6", "accent_color": "#ddd6fe"},
+                "Animator": {"spin_speed": 65.0},
+            },
+        },
+        "coin_3d": {
+            "tag": "Collectible",
+            "layer": "Gameplay",
+            "w": 32.0,
+            "h": 32.0,
+            "d": 32.0,
+            "color": "#f59e0b",
+            "accent": "#fef08a",
+            "shape": "circle",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "torus", "color": "#f59e0b", "accent_color": "#fef08a", "emissive": 0.2},
+                "Collider": {"shape": "circle", "is_trigger": True},
+                "Collectible": {"score_value": 10, "sound": "coin", "destroy_on_collect": True, "float_bob": True},
+                "Animator": {"spin_speed": 110.0, "bob_amp": 6.0},
+            },
+        },
+        "portal_3d": {
+            "tag": "Goal",
+            "layer": "Gameplay",
+            "w": 78.0,
+            "h": 96.0,
+            "d": 32.0,
+            "color": "#fb8c6c",
+            "accent": "#fff4f0",
+            "shape": "door",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "portal_3d", "color": "#fb8c6c", "accent_color": "#fff4f0", "emissive": 0.25},
+                "Collider": {"shape": "box", "is_trigger": True},
+                "TriggerZone": {"target_tag": "Player", "event_action": "win_game", "once": True},
+                "Light": {"color": "#fb8c6c", "intensity": 0.75, "range": 180.0},
+            },
+        },
+        "checkpoint_3d": {
+            "tag": "Checkpoint",
+            "layer": "Gameplay",
+            "w": 52.0,
+            "h": 52.0,
+            "d": 52.0,
+            "color": "#0ea5e9",
+            "accent": "#bae6fd",
+            "shape": "diamond",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "torus", "color": "#0ea5e9", "accent_color": "#bae6fd"},
+                "Collider": {"shape": "box", "is_trigger": True},
+                "SavePoint": {"save_slot": "cp_1", "heal_on_touch": True},
+                "Animator": {"spin_speed": 75.0},
+            },
+        },
+        "pad_3d": {
+            "tag": "Trigger",
+            "layer": "Gameplay",
+            "w": 64.0,
+            "h": 14.0,
+            "d": 64.0,
+            "color": "#8b5cf6",
+            "accent": "#ddd6fe",
+            "shape": "rect",
+            "comps": {
+                "Transform": {},
+                "MeshRenderer": {"model": "box", "color": "#8b5cf6", "accent_color": "#ddd6fe"},
+                "Collider": {"shape": "box", "is_trigger": True},
+                "TriggerZone": {"target_tag": "Player", "event_action": "build_tower", "action_value": "30", "once": True},
+            },
+        },
     }
 
     spec = defaults_map.get(kind, defaults_map["platform"])
     final_w = float(w if w is not None else spec["w"])
     final_h = float(h if h is not None else spec["h"])
+    final_d = float(d if d is not None else spec.get("d", final_w))
 
     components: Dict[str, Dict[str, Any]] = {}
     for comp_name, comp_patch in spec["comps"].items():
@@ -806,8 +1124,10 @@ def make_game_object(
 
     components["Transform"]["x"] = float(x)
     components["Transform"]["y"] = float(y)
+    components["Transform"]["z"] = float(z)
     components["Transform"]["w"] = final_w
     components["Transform"]["h"] = final_h
+    components["Transform"]["d"] = final_d
 
     if "SpriteRenderer" in components:
         components["SpriteRenderer"]["color"] = spec["color"]
@@ -1277,6 +1597,64 @@ def validate_events(scene: Dict[str, Any]) -> List[Dict[str, str]]:
 # Asset Import & Missing Asset Detection
 # ═══════════════════════════════════════════════════════════════════════════
 
+def parse_obj_mesh(raw_bytes: bytes, max_faces: int = 800) -> Dict[str, Any]:
+    """Parse a Wavefront .OBJ file into normalized [-0.5, 0.5] vertices & triangular faces."""
+    text = raw_bytes.decode("utf-8", errors="ignore")
+    raw_verts: List[List[float]] = []
+    faces: List[List[int]] = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if parts[0] == "v" and len(parts) >= 4:
+            try:
+                raw_verts.append([float(parts[1]), float(parts[2]), float(parts[3])])
+            except ValueError:
+                continue
+        elif parts[0] == "f" and len(parts) >= 4:
+            idxs: List[int] = []
+            for tok in parts[1:]:
+                vtok = tok.split("/")[0]
+                if not vtok:
+                    continue
+                try:
+                    vi = int(vtok)
+                    idx = vi - 1 if vi > 0 else len(raw_verts) + vi
+                    if 0 <= idx < len(raw_verts):
+                        idxs.append(idx)
+                except ValueError:
+                    continue
+            for i in range(1, len(idxs) - 1):
+                faces.append([idxs[0], idxs[i], idxs[i + 1]])
+                if len(faces) >= max_faces:
+                    break
+        if len(faces) >= max_faces:
+            break
+
+    if not raw_verts:
+        return {"vertices": [], "faces": [], "vertex_count": 0, "face_count": 0}
+
+    xs = [v[0] for v in raw_verts]
+    ys = [v[1] for v in raw_verts]
+    zs = [v[2] for v in raw_verts]
+    cx = (min(xs) + max(xs)) * 0.5
+    cy = (min(ys) + max(ys)) * 0.5
+    cz = (min(zs) + max(zs)) * 0.5
+    span = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs), 1e-6)
+    norm_verts = [
+        [round((v[0] - cx) / span, 4), round((v[1] - cy) / span, 4), round((v[2] - cz) / span, 4)]
+        for v in raw_verts
+    ]
+    return {
+        "vertices": norm_verts,
+        "faces": faces,
+        "vertex_count": len(norm_verts),
+        "face_count": len(faces),
+    }
+
+
 def _classify_asset(filename: str) -> str:
     ext = Path(filename).suffix.lower()
     if ext in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"}:
@@ -1285,6 +1663,8 @@ def _classify_asset(filename: str) -> str:
         return "audio"
     if ext in {".ttf", ".otf", ".woff", ".woff2"}:
         return "font"
+    if ext == ".obj":
+        return "model3d"
     return "data"
 
 
@@ -1311,7 +1691,7 @@ def import_asset(
         b64 = base64.b64encode(raw_bytes).decode("ascii")
         data_uri = f"data:{mime};base64,{b64}"
 
-    asset = {
+    asset: Dict[str, Any] = {
         "id": f"asset_{uuid.uuid4().hex[:8]}",
         "name": safe_name,
         "category": cat,
@@ -1322,6 +1702,8 @@ def import_asset(
         "data_uri": data_uri,
         "added_at": _now_iso(),
     }
+    if cat == "model3d":
+        asset["mesh_data"] = parse_obj_mesh(raw_bytes)
     assets = project.setdefault("assets", [])
     # Replace existing asset entry with same filename if re-imported
     project["assets"] = [a for a in assets if a.get("name") != safe_name]
@@ -1369,6 +1751,10 @@ def detect_missing_assets(project: Dict[str, Any], root_dir: Path = PROJECTS_ROO
             ca = (aus.get("clip_asset") or "").strip()
             if ca and ca not in known_names:
                 missing.append(f"Object '{obj.get('name')}' references missing audio '{ca}'")
+            mr = obj.get("components", {}).get("MeshRenderer", {})
+            ma = (mr.get("custom_obj_asset") or "").strip()
+            if ma and ma not in known_names:
+                missing.append(f"Object '{obj.get('name')}' references missing 3D model '{ma}'")
     return missing
 
 

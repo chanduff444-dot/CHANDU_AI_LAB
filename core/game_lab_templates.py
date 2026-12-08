@@ -26,47 +26,77 @@ from core.game_lab_engine import (
 
 
 TEMPLATE_CATALOG: Dict[str, Dict[str, Any]] = {
+    "3D Cyber Parkour": {
+        "mode": "3D",
+        "genre": "3D Third-Person Platformer",
+        "description": "True 3D modelled world with articulated 3D Mech Hero, stepped floating monoliths, patrolling Sentinel Drones, spinning 3D rings, and Coral Portal.",
+        "tags": ["True 3D", "Third-Person Cam", "Double Jump", "3D Drones", "Blaster"],
+    },
+    "3D Apex Racing": {
+        "mode": "3D",
+        "genre": "3D Arcade Car Racer",
+        "description": "Drive a 3D racing car around a walled circuit with steering physics, Shift nitro boost, live KM/H speedometer, boost rings, and finish portal.",
+        "tags": ["True 3D", "3D Vehicle", "Nitro Boost", "Speedometer", "Racing"],
+    },
+    "3D Mech Arena FPS": {
+        "mode": "3D",
+        "genre": "3D First-Person Shooter",
+        "description": "First-person perspective inside an architectural 3D columned arena with aiming reticle, rapid 3D laser fire, and hostile drone waves.",
+        "tags": ["True 3D", "First-Person FPS", "Reticle Aim", "Eliminate All"],
+    },
+    "3D Bastion Defense": {
+        "mode": "3D",
+        "genre": "3D Strategy / Tower Defense",
+        "description": "Command a tactical 3D arena! Click purple Build Pads to construct auto-aiming 3D laser defense turrets and repel incoming drone waves.",
+        "tags": ["True 3D", "Tower Defense", "Build Pads", "Auto-Turrets", "Waves"],
+    },
+    "Blank 3D World": {
+        "mode": "3D",
+        "genre": "Blank 3D Sandbox",
+        "description": "Clean 3D ground stage with 3D Hero, starter block, ring, and portal — drop any of 12 3D models or import .OBJ meshes.",
+        "tags": ["True 3D", ".OBJ Ready", "Orbit Editor", "Custom"],
+    },
     "Skyline Platformer": {
         "mode": "2D",
         "genre": "2D Platformer (2 Levels)",
         "description": "Jump, double-jump, dash & shoot across rooftops, moving elevators, enemies, checkpoints, and coins.",
-        "tags": ["Double Jump", "Moving Platforms", "Checkpoints", "Multi-Scene", "Coins"],
+        "tags": ["2D Engine", "Double Jump", "Moving Platforms", "Checkpoints", "Multi-Scene"],
     },
     "Neon Top-Down Shooter": {
         "mode": "2D",
-        "genre": "Top-Down Arena Shooter",
+        "genre": "2D Top-Down Arena Shooter",
         "description": "Free 8-way arena combat with player projectiles, chasing bots, turret shooters, spawner, and medkits.",
-        "tags": ["8-Way Movement", "Projectiles", "Spawner", "Eliminate All", "Lights"],
+        "tags": ["2D Engine", "8-Way Movement", "Projectiles", "Spawner", "Eliminate All"],
     },
     "Dungeon Maze Quest": {
         "mode": "2D",
-        "genre": "Maze & Switch Adventure",
+        "genre": "2D Maze & Switch Adventure",
         "description": "Navigate torch-lit dungeon corridors, unlock the sealed exit door via pressure switch, and evade guards.",
-        "tags": ["Key Trigger", "Locked Door", "Guard AI", "Line of Sight"],
+        "tags": ["2D Engine", "Key Trigger", "Locked Door", "Guard AI"],
     },
     "Hyper Endless Runner": {
         "mode": "2D",
-        "genre": "Auto-Runner",
+        "genre": "2D Auto-Runner",
         "description": "Sprint automatically across rooftops, double-jump over hazards, grab coin arcs, and beat the clock.",
-        "tags": ["Auto-Run", "Timer Challenge", "Double Jump", "High Speed"],
+        "tags": ["2D Engine", "Auto-Run", "Timer Challenge", "Double Jump"],
     },
     "Crate & Switch Puzzle": {
         "mode": "2D",
-        "genre": "Logic & Platform Puzzle",
+        "genre": "2D Logic & Platform Puzzle",
         "description": "Activate switches to open security doors, ride vertical elevators, and collect every crystal to win.",
-        "tags": ["Collect All", "Switches", "Elevators", "When-If-Do"],
+        "tags": ["2D Engine", "Collect All", "Switches", "Elevators"],
     },
     "2.5D Isometric Explorer": {
         "mode": "2.5D",
         "genre": "2.5D Extruded World",
-        "description": "Architectural extruded 3D-style monoliths, dynamic warm lighting, elevated bridges, and sentinel drones.",
-        "tags": ["MeshRenderer", "2.5D Extrusion", "Lighting", "Particles"],
+        "description": "Architectural extruded 2.5D monoliths, dynamic warm lighting, elevated bridges, and sentinel drones.",
+        "tags": ["2.5D", "MeshRenderer", "Lighting", "Particles"],
     },
     "Empty Sandbox": {
         "mode": "2D",
-        "genre": "Blank Level",
-        "description": "Minimal floor, Player, Camera, Coin, and Goal so you can build your own world from scratch.",
-        "tags": ["Starter", "Minimal", "Custom"],
+        "genre": "Blank 2D Level",
+        "description": "Minimal floor, Player, Camera, Coin, and Goal so you can build your own 2D world from scratch.",
+        "tags": ["2D Engine", "Starter", "Minimal"],
     },
 }
 
@@ -548,9 +578,208 @@ def _build_empty_sandbox(project_name: str) -> Dict[str, Any]:
     )
 
 
+def _build_3d_parkour(project_name: str) -> Dict[str, Any]:
+    hero = make_game_object("Mech Hero", "player_3d", x=0, y=42, z=-260)
+    objs = [
+        hero,
+        make_game_object("Start Plaza", "block_3d", x=0, y=0, z=-240, w=280, h=40, d=220),
+        make_game_object("Terrace Step 1", "block_3d", x=0, y=38, z=-30, w=210, h=42, d=150),
+        make_game_object("Terrace Step 2", "block_3d", x=180, y=78, z=140, w=210, h=44, d=160),
+        make_game_object("Summit Citadel", "block_3d", x=-20, y=118, z=330, w=260, h=42, d=200),
+        make_game_object("Cobalt Pillar L", "pillar_3d", x=-210, y=0, z=40, w=54, h=170, d=54),
+        make_game_object("Cobalt Pillar R", "pillar_3d", x=270, y=0, z=-40, w=54, h=150, d=54),
+        make_game_object("Pine Tree 1", "tree_3d", x=-230, y=0, z=-210),
+        make_game_object("Pine Tree 2", "tree_3d", x=240, y=0, z=310),
+        make_game_object("Patrol Drone", "enemy_3d", x=0, y=96, z=-30),
+        make_game_object("Summit Sentinel", "enemy_3d", x=-20, y=172, z=300),
+        make_game_object("Gold Ring 1", "coin_3d", x=0, y=102, z=-30),
+        make_game_object("Gold Ring 2", "coin_3d", x=180, y=144, z=140),
+        make_game_object("Gold Ring 3", "coin_3d", x=60, y=178, z=250),
+        make_game_object("Sky Checkpoint", "checkpoint_3d", x=180, y=126, z=190),
+        make_game_object("Coral Victory Portal", "portal_3d", x=-20, y=160, z=390),
+    ]
+    sc = make_scene(
+        "3D Cyber Skyline",
+        width=1600,
+        height=1600,
+        bg_top="#eef4ff",
+        bg_bottom="#dbeafe",
+        gravity=980.0,
+        mode="3D",
+        objects=objs,
+        rules={"win_condition": "reach_goal", "lose_condition": "zero_lives", "time_limit": 120, "starting_health": 5, "starting_lives": 3, "bgm_enabled": True},
+    )
+    return make_project(
+        project_name,
+        mode="3D",
+        template="3D Cyber Parkour",
+        scenes=[sc],
+        tutorial="Drag objects in 3D XZ or Height Y mode, right-drag sky to orbit 3D camera, and press ▶ Play 3D (WASD Move, Q/E Orbit, Space Double-Jump, F Shoot)!",
+    )
+
+
+def _build_3d_racing(project_name: str) -> Dict[str, Any]:
+    car = make_game_object("Apex GT", "car_3d", x=-200, y=2, z=-280)
+    objs = [
+        car,
+        # Outer Circuit Walls
+        make_game_object("North Barrier", "block_3d", x=0, y=0, z=520, w=960, h=46, d=44),
+        make_game_object("South Barrier", "block_3d", x=0, y=0, z=-520, w=960, h=46, d=44),
+        make_game_object("West Barrier", "block_3d", x=-480, y=0, z=0, w=44, h=46, d=1040),
+        make_game_object("East Barrier", "block_3d", x=480, y=0, z=0, w=44, h=46, d=1040),
+        # Central Track Island & Monuments
+        make_game_object("Center Island", "block_3d", x=0, y=0, z=0, w=220, h=52, d=420),
+        make_game_object("Apex Pyramid", "pyramid_3d", x=0, y=52, z=0, w=110, h=120, d=110),
+        make_game_object("Track Tree NW", "tree_3d", x=-340, y=0, z=360),
+        make_game_object("Track Tree NE", "tree_3d", x=340, y=0, z=360),
+        make_game_object("Track Tree SE", "tree_3d", x=340, y=0, z=-340),
+        make_game_object("Speed Ring 1", "coin_3d", x=-200, y=16, z=0),
+        make_game_object("Speed Ring 2", "coin_3d", x=0, y=16, z=360),
+        make_game_object("Speed Ring 3", "coin_3d", x=220, y=16, z=80),
+        make_game_object("Speed Ring 4", "coin_3d", x=220, y=16, z=-280),
+        make_game_object("Pit Checkpoint", "checkpoint_3d", x=220, y=12, z=320),
+        make_game_object("Finish Arch Portal", "portal_3d", x=-200, y=0, z=360),
+    ]
+    sc = make_scene(
+        "Apex 3D Circuit",
+        width=1400,
+        height=1400,
+        bg_top="#fff7ed",
+        bg_bottom="#dbeafe",
+        gravity=980.0,
+        mode="3D",
+        objects=objs,
+        rules={"win_condition": "reach_goal", "lose_condition": "timer_expired", "time_limit": 75, "starting_health": 5, "starting_lives": 3, "bgm_enabled": True},
+    )
+    return make_project(
+        project_name,
+        mode="3D",
+        template="3D Apex Racing",
+        scenes=[sc],
+        tutorial="Drive with W/S (or Up/Down) and steer with A/D (or Left/Right). Hold Shift for Nitro Boost! Hit the Finish Portal around the circuit.",
+    )
+
+
+def _build_3d_fps(project_name: str) -> Dict[str, Any]:
+    fps_player = make_game_object("Mech Striker", "player_3d", x=0, y=2, z=-300)
+    apply_behavior_preset(fps_player, "3D Player: First-Person FPS")
+    d1 = make_game_object("Target Drone 1", "enemy_3d", x=-180, y=42, z=80)
+    d2 = make_game_object("Target Drone 2", "enemy_3d", x=180, y=42, z=120)
+    d3 = make_game_object("Boss Drone", "enemy_3d", x=0, y=58, z=280, w=58, h=58, d=58)
+    d3["components"]["Health"] = {"enabled": True, "current": 6, "maximum": 6, "destroy_on_zero": True}
+    d3["components"]["EnemyController"]["shoot_interval"] = 1.6
+
+    objs = [
+        fps_player,
+        make_game_object("Arena Wall N", "block_3d", x=0, y=0, z=440, w=880, h=96, d=40),
+        make_game_object("Arena Wall S", "block_3d", x=0, y=0, z=-440, w=880, h=96, d=40),
+        make_game_object("Arena Wall W", "block_3d", x=-440, y=0, z=0, w=40, h=96, d=880),
+        make_game_object("Arena Wall E", "block_3d", x=440, y=0, z=0, w=40, h=96, d=880),
+        make_game_object("Cover Pillar NW", "pillar_3d", x=-160, y=0, z=-80),
+        make_game_object("Cover Pillar NE", "pillar_3d", x=160, y=0, z=-80),
+        make_game_object("Tactical Cube", "block_3d", x=0, y=0, z=120, w=120, h=70, d=90),
+        d1,
+        d2,
+        d3,
+        make_game_object("Energy Orb", "coin_3d", x=0, y=30, z=-100),
+    ]
+    sc = make_scene(
+        "Mech 3D Arena",
+        width=1200,
+        height=1200,
+        bg_top="#0b1528",
+        bg_bottom="#1e293b",
+        gravity=980.0,
+        mode="3D",
+        objects=objs,
+        rules={"win_condition": "eliminate_all", "lose_condition": "zero_lives", "time_limit": 120, "starting_health": 6, "starting_lives": 3, "bgm_enabled": True},
+    )
+    return make_project(
+        project_name,
+        mode="3D",
+        template="3D Mech Arena FPS",
+        scenes=[sc],
+        tutorial="First-Person 3D Shooter! Use WASD to strafe/move, Q/E or drag mouse to turn aim, and Click or press F to blast all 3D drones.",
+    )
+
+
+def _build_3d_tower_defense(project_name: str) -> Dict[str, Any]:
+    commander = make_game_object("TD Commander", "player_3d", x=0, y=2, z=200)
+    commander["components"]["CharacterController"] = {
+        "enabled": True,
+        "mode": "3d_tower_defense",
+        "camera_style": "tower_defense",
+        "speed": 220.0,
+        "jump_force": 0.0,
+        "gravity": 980.0,
+        "double_jump": False,
+        "can_shoot": True,
+    }
+    spawner = make_game_object("Drone Portal Spawner", "spawner", x=0, y=10, z=-340)
+    spawner["components"]["MeshRenderer"] = {"model": "pyramid", "color": "#7c3aed", "accent_color": "#ddd6fe"}
+    spawner["components"]["Spawner"] = {"enabled": True, "spawn_type": "enemy", "interval": 4.2, "max_count": 7}
+
+    objs = [
+        commander,
+        make_game_object("Left Defense Tower", "tower_3d", x=-140, y=0, z=40),
+        make_game_object("Right Defense Tower", "tower_3d", x=140, y=0, z=-110),
+        make_game_object("Build Pad 1", "pad_3d", x=-140, y=0, z=-140),
+        make_game_object("Build Pad 2", "pad_3d", x=140, y=0, z=60),
+        make_game_object("Build Pad 3", "pad_3d", x=-140, y=0, z=180),
+        make_game_object("Build Pad 4", "pad_3d", x=140, y=0, z=200),
+        make_game_object("Lane Marker 1", "block_3d", x=0, y=0, z=-160, w=120, h=8, d=220),
+        make_game_object("Lane Marker 2", "block_3d", x=0, y=0, z=100, w=120, h=8, d=220),
+        spawner,
+        make_game_object("Scout Drone 1", "enemy_3d", x=0, y=30, z=-260),
+        make_game_object("Scout Drone 2", "enemy_3d", x=30, y=30, z=-180),
+        make_game_object("Citadel Core", "portal_3d", x=0, y=0, z=320),
+    ]
+    sc = make_scene(
+        "Bastion 3D Defense",
+        width=1200,
+        height=1200,
+        bg_top="#eff6ff",
+        bg_bottom="#c7d2fe",
+        gravity=980.0,
+        mode="3D",
+        objects=objs,
+        rules={"win_condition": "survive_timer", "lose_condition": "zero_lives", "time_limit": 70, "starting_health": 5, "starting_lives": 3, "bgm_enabled": True},
+    )
+    return make_project(
+        project_name,
+        mode="3D",
+        template="3D Bastion Defense",
+        scenes=[sc],
+        tutorial="Your 3D Defense Towers automatically rotate & fire at incoming drone waves! Click any purple Build Pad (costs 30 Score) to construct extra turrets.",
+    )
+
+
+def _build_blank_3d_world(project_name: str) -> Dict[str, Any]:
+    objs = [
+        make_game_object("Hero", "player_3d", x=0, y=2, z=-160),
+        make_game_object("Starter Deck", "block_3d", x=0, y=0, z=-120, w=260, h=30, d=220),
+        make_game_object("Cobalt Pillar", "pillar_3d", x=160, y=0, z=40),
+        make_game_object("Gold Ring", "coin_3d", x=0, y=64, z=40),
+        make_game_object("Exit Portal", "portal_3d", x=0, y=0, z=240),
+    ]
+    sc = make_scene("3D Sandbox", width=1400, height=1400, mode="3D", objects=objs)
+    return make_project(
+        project_name,
+        mode="3D",
+        template="Blank 3D World",
+        scenes=[sc],
+        tutorial="Drop 3D primitives, Cars, Trees, Defense Towers, or custom .OBJ models from Tab 4 to craft any 3D game!",
+    )
+
+
 def build_template_project(template_name: str, project_name: Optional[str] = None) -> Dict[str, Any]:
-    """Instantiate a full playable project from one of the 7 starter templates."""
+    """Instantiate a full playable 3D or 2D project from any of the 12 multi-genre templates."""
     builders = {
+        "3D Cyber Parkour": _build_3d_parkour,
+        "3D Apex Racing": _build_3d_racing,
+        "3D Mech Arena FPS": _build_3d_fps,
+        "3D Bastion Defense": _build_3d_tower_defense,
+        "Blank 3D World": _build_blank_3d_world,
         "Skyline Platformer": _build_platformer,
         "Neon Top-Down Shooter": _build_topdown_shooter,
         "Dungeon Maze Quest": _build_maze,
@@ -559,6 +788,6 @@ def build_template_project(template_name: str, project_name: Optional[str] = Non
         "2.5D Isometric Explorer": _build_isometric_25d,
         "Empty Sandbox": _build_empty_sandbox,
     }
-    fn = builders.get(template_name, _build_platformer)
+    fn = builders.get(template_name, _build_3d_parkour)
     title = (project_name or template_name).strip()
     return fn(title)

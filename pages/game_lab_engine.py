@@ -20,6 +20,7 @@ from core.game_lab_engine import (
     EVENT_ACTIONS,
     EVENT_CONDITIONS,
     EVENT_TRIGGERS,
+    MESH_3D_MODELS,
     OBJECT_TAGS,
     PROJECTS_ROOT,
     SCENE_LAYERS,
@@ -64,17 +65,27 @@ def _ensure_state() -> Dict[str, Any]:
         st.session_state.gle_autosave = True
     if "gle_project" not in st.session_state:
         existing = list_projects()
-        if existing:
+        p3d = next((p for p in existing if str(p.get("mode", "")).upper() == "3D"), None)
+        target = p3d or (existing[0] if existing else None)
+        if p3d is not None:
             try:
-                st.session_state.gle_project = load_project(existing[0]["slug"])
+                st.session_state.gle_project = load_project(p3d["slug"])
             except Exception:
-                proj = build_template_project("Skyline Platformer", "Skyline Platformer")
+                proj = build_template_project("3D Cyber Parkour", "3D Cyber Parkour")
                 save_project(proj)
                 st.session_state.gle_project = proj
-        else:
-            proj = build_template_project("Skyline Platformer", "Skyline Platformer")
+        elif target is None or len(existing) <= 1:
+            # Seed the flagship 3D game so first-time & single-project upgrades launch directly in 3D World Engine
+            proj = build_template_project("3D Cyber Parkour", "3D Cyber Parkour")
             save_project(proj)
             st.session_state.gle_project = proj
+        else:
+            try:
+                st.session_state.gle_project = load_project(target["slug"])
+            except Exception:
+                proj = build_template_project("3D Cyber Parkour", "3D Cyber Parkour")
+                save_project(proj)
+                st.session_state.gle_project = proj
     return st.session_state.gle_project
 
 
@@ -86,15 +97,23 @@ def _commit_change(project: Dict[str, Any], push_undo: bool = True) -> None:
         save_project(project, autosave=True)
 
 
+def _switch_active_project(new_proj: Dict[str, Any]) -> None:
+    """Switch active project cleanly and reset cached widget picker keys."""
+    st.session_state.gle_project = new_proj
+    st.session_state.pop("gle_selected_obj_id", None)
+    st.session_state.pop("gle_proj_picker", None)
+    st.session_state.pop("gle_scene_picker", None)
+
+
 def _snapshot_for_undo(project: Dict[str, Any]) -> None:
     st.session_state.gle_undo.push(copy.deepcopy(project))
 
 
-def _render_component_editor(obj: Dict[str, Any], cname: str, cvals: Dict[str, Any]) -> bool:
+def _render_component_editor(obj: Dict[str, Any], cname: str, cvals: Dict[str, Any], project: Dict[str, Any] | None = None) -> bool:
     """Render dynamic inspector fields for a single component. Returns True if modified."""
     changed = False
     oid = obj["id"]
-    with st.expander(f"🧩 {cname}", expanded=(cname in ("Transform", "SpriteRenderer", "CharacterController", "EnemyController", "TriggerZone"))):
+    with st.expander(f"🧩 {cname}", expanded=(cname in ("Transform", "MeshRenderer", "SpriteRenderer", "CharacterController", "EnemyController", "TriggerZone"))):
         h1, h2 = st.columns([3, 1])
         enabled = h1.checkbox("Enabled", value=bool(cvals.get("enabled", True)), key=f"cmp_en_{oid}_{cname}")
         if enabled != bool(cvals.get("enabled", True)):
@@ -128,9 +147,30 @@ def _render_component_editor(obj: Dict[str, Any], cname: str, cvals: Dict[str, A
                 cvals["code"] = SCRIPT_TEMPLATES[tpl]
                 return True
 
+        # MeshRenderer 3D model + .OBJ selector helper
+        if cname == "MeshRenderer":
+            cur_mod = str(cvals.get("model", "box"))
+            mod_opts = list(MESH_3D_MODELS)
+            if cur_mod not in mod_opts:
+                mod_opts.append(cur_mod)
+            nv_mod = st.selectbox("3D Model Mesh", mod_opts, index=mod_opts.index(cur_mod), key=f"mr_mod_{oid}")
+            if nv_mod != cur_mod:
+                cvals["model"] = nv_mod
+                changed = True
+            obj_assets = [""] + [
+                a["name"] for a in (project or {}).get("assets", []) if a.get("category") == "model3d"
+            ]
+            cur_obj = str(cvals.get("custom_obj_asset", ""))
+            if cur_obj and cur_obj not in obj_assets:
+                obj_assets.append(cur_obj)
+            nv_obj = st.selectbox("Custom .OBJ Asset", obj_assets, index=obj_assets.index(cur_obj), key=f"mr_obj_{oid}")
+            if nv_obj != cur_obj:
+                cvals["custom_obj_asset"] = nv_obj
+                changed = True
+
         # Generic dynamic fields
         for k, v in list(cvals.items()):
-            if k in ("enabled", "template", "vars", "clips"):
+            if k in ("enabled", "template", "vars", "clips") or (cname == "MeshRenderer" and k in ("model", "custom_obj_asset")):
                 continue
             wkey = f"fld_{oid}_{cname}_{k}"
             if k in ("color", "accent_color", "top_color", "bg_color", "hover_color", "text_color"):
@@ -175,13 +215,48 @@ def _render_component_editor(obj: Dict[str, Any], cname: str, cvals: Dict[str, A
 def show_game_lab_engine_page(page_header, stat_card) -> None:
     page_header(
         "🕹️",
-        "Game Lab Engine",
-        "Visual 2D/2.5D Scene Editor · 22 GameObject Components · When→If→Do Events · Physics, AI & Audio · Standalone HTML5 Export",
+        "Game Lab Engine — 3D & 2D Multi-Game Studio",
+        "True 3D Modelled Engine + 2D Canvas Engine · 12 3D Models & .OBJ Import · 12 Game Genres · 22 Components · Standalone HTML5 Export",
     )
 
     project = _ensure_state()
     scene = get_active_scene(project)
     undo_stack: UndoRedoStack = st.session_state.gle_undo
+
+    # ── MULTI-GAME GENRE & 3D/2D ENGINE LAUNCHER BAR ───────────────────────
+    cur_engine_mode = str(project.get("mode", scene.get("mode", "3D"))).upper()
+    st.markdown(
+        '<div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; padding:10px 14px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">'
+        '<div><span style="font-family:\'JetBrains Mono\',monospace; font-size:10px; font-weight:700; color:#2563eb; letter-spacing:0.9px;">MULTI-GAME ENGINE HUB</span>'
+        f'<div style="font-size:13px; font-weight:700; color:#0f172a;">Active Runtime: {cur_engine_mode} Engine · Template: {project.get("template", "Custom")}</div></div>'
+        '<span style="font-size:11px; color:#64748b;">Switch instantly between 3D Parkour, 3D Racing, 3D FPS, 3D Tower Defense, or 2D Classics</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    quick_genres = [
+        ("🧊 3D Parkour", "3D Cyber Parkour"),
+        ("🏎️ 3D Racing", "3D Apex Racing"),
+        ("🎯 3D FPS Arena", "3D Mech Arena FPS"),
+        ("🗼 3D Defense", "3D Bastion Defense"),
+        ("🌐 Blank 3D", "Blank 3D World"),
+        ("🏃 2D Platformer", "Skyline Platformer"),
+        ("🔫 2D Shooter", "Neon Top-Down Shooter"),
+        ("🧩 2D Maze/Puzzle", "Crate & Switch Puzzle"),
+    ]
+    for row_start in (0, 4):
+        gcols = st.columns(4, gap="small")
+        for col_i, (glabel, gtpl) in enumerate(quick_genres[row_start : row_start + 4]):
+            gi = row_start + col_i
+            is_cur_tpl = project.get("template") == gtpl
+            if gcols[col_i].button(glabel, key=f"gle_qg_{gi}", type="primary" if is_cur_tpl else "secondary", use_container_width=True):
+                target_slug = gtpl.lower().replace(" ", "_").replace("-", "_")
+                try:
+                    loaded_p = load_project(target_slug)
+                except Exception:
+                    loaded_p = build_template_project(gtpl, gtpl)
+                    save_project(loaded_p)
+                _switch_active_project(loaded_p)
+                st.rerun()
 
     # ── TOP STUDIO PROJECT & TRANSPORT BAR ─────────────────────────────────
     projects_meta = list_projects()
@@ -200,8 +275,7 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
         )
         if chosen_slug != project["slug"]:
             try:
-                st.session_state.gle_project = load_project(chosen_slug)
-                st.session_state.pop("gle_selected_obj_id", None)
+                _switch_active_project(load_project(chosen_slug))
                 st.rerun()
             except Exception:
                 pass
@@ -254,17 +328,19 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
         )
 
     # New Project Quick Creator Bar
-    with st.expander("✨ New Game Project (2D / 2.5D + Playable Templates)", expanded=False):
+    with st.expander("✨ New Game Project (3D / 2D / 2.5D + 12 Playable Templates)", expanded=False):
         nc1, nc2, nc3, nc4 = st.columns([2, 1.2, 2, 1.2])
-        new_pname = nc1.text_input("Project Name", value="My Skyline Adventure", key="gle_new_pname")
-        new_pmode = nc2.selectbox("Dimension Mode", ["2D", "2.5D"], key="gle_new_pmode")
+        new_pname = nc1.text_input("Project Name", value="My 3D World", key="gle_new_pname")
+        new_pmode = nc2.selectbox("Dimension Mode", ["3D", "2D", "2.5D"], key="gle_new_pmode")
         new_ptpl = nc3.selectbox("Starter Template", list(TEMPLATE_CATALOG.keys()), key="gle_new_ptpl")
         if nc4.button("Create Project", type="primary", use_container_width=True, key="gle_btn_create_proj"):
             created = build_template_project(new_ptpl, new_pname.strip() or "New Game")
-            created["mode"] = new_pmode
+            if new_pmode != created.get("mode"):
+                created["mode"] = new_pmode
+                for sc in created.get("scenes", []):
+                    sc["mode"] = new_pmode
             save_project(created)
-            st.session_state.gle_project = created
-            st.session_state.pop("gle_selected_obj_id", None)
+            _switch_active_project(created)
             st.rerun()
 
     # Live KPI Metrics Strip
@@ -281,7 +357,7 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
     st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
 
     # ── 60FPS INTERACTIVE SCENE EDITOR & PLAY-TEST VIEWPORT ────────────────
-    render_game_lab_viewport(project, height=645)
+    render_game_lab_viewport(project, height=665)
 
     with st.expander("🔄 Sync Canvas Drag / Toolbar Edits Back to Saved Project", expanded=False):
         st.caption(
@@ -322,9 +398,26 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
         with h_col:
             st.markdown("#### Scene Hierarchy & Object Library")
             qa1, qa2 = st.columns([2, 1])
-            add_kind = qa1.selectbox(
-                "Add Object Type",
+            is_3d_sc = str(project.get("mode", scene.get("mode", "2D"))).upper() == "3D"
+            add_choices = (
                 [
+                    "block_3d",
+                    "pillar_3d",
+                    "sphere_3d",
+                    "pyramid_3d",
+                    "torus_3d",
+                    "tree_3d",
+                    "player_3d",
+                    "car_3d",
+                    "enemy_3d",
+                    "tower_3d",
+                    "pad_3d",
+                    "coin_3d",
+                    "checkpoint_3d",
+                    "portal_3d",
+                ]
+                if is_3d_sc
+                else [
                     "platform",
                     "moving_platform",
                     "one_way_platform",
@@ -344,7 +437,11 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                     "camera",
                     "text",
                     "button",
-                ],
+                ]
+            )
+            add_kind = qa1.selectbox(
+                "Add Object Type",
+                add_choices,
                 key="gle_add_kind",
             )
             if qa2.button("+ Add Object", type="primary", use_container_width=True, key="gle_btn_add_obj"):
@@ -352,8 +449,9 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                 new_obj = make_game_object(
                     f"{add_kind.replace('_', ' ').title()} {len(scene['objects']) + 1}",
                     obj_type=add_kind,
-                    x=220,
-                    y=260,
+                    x=0.0 if is_3d_sc else 220.0,
+                    y=0.0 if is_3d_sc else 260.0,
+                    z=0.0,
                 )
                 add_object_to_scene(scene, new_obj)
                 st.session_state.gle_selected_obj_id = new_obj["id"]
@@ -488,7 +586,7 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                 comp_changed = False
                 for cname in list(sel_obj.get("components", {}).keys()):
                     cvals = sel_obj["components"][cname]
-                    if _render_component_editor(sel_obj, cname, cvals):
+                    if _render_component_editor(sel_obj, cname, cvals, project=project):
                         comp_changed = True
                 if comp_changed:
                     _commit_change(project)
@@ -588,7 +686,9 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
             rg1, rg2, rg3 = st.columns(3)
             bg_top = rg1.color_picker("Sky Top", value=scene.get("bg_top", "#f8fafc"), key="sc_bg_t")
             bg_bot = rg2.color_picker("Sky Bottom", value=scene.get("bg_bottom", "#e2e8f0"), key="sc_bg_b")
-            sc_mode = rg3.selectbox("Render Mode", ["2D", "2.5D"], index=0 if scene.get("mode", "2D") == "2D" else 1, key="sc_mode")
+            mode_opts = ["3D", "2D", "2.5D"]
+            cur_sm = str(scene.get("mode", project.get("mode", "2D")))
+            sc_mode = rg3.selectbox("Render Mode", mode_opts, index=mode_opts.index(cur_sm) if cur_sm in mode_opts else 1, key="sc_mode")
 
             rules = scene.setdefault("rules", {})
             rl1, rl2, rl3 = st.columns(3)
@@ -619,6 +719,7 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                 scene["bg_top"] = bg_top
                 scene["bg_bottom"] = bg_bot
                 scene["mode"] = sc_mode
+                project["mode"] = sc_mode
                 rules["win_condition"] = win_c
                 rules["lose_condition"] = lose_c
                 rules["time_limit"] = int(tlim)
@@ -673,8 +774,8 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
         with as_l:
             st.markdown("#### Project Asset Library (Offline-First)")
             uploaded = st.file_uploader(
-                "Import Sprites, Audio Clips, Fonts or JSON Data",
-                type=["png", "jpg", "jpeg", "gif", "webp", "mp3", "wav", "ogg", "ttf", "json"],
+                "Import 3D .OBJ Models, Sprites, Audio Clips, Fonts or JSON Data",
+                type=["obj", "png", "jpg", "jpeg", "gif", "webp", "mp3", "wav", "ogg", "ttf", "json"],
                 accept_multiple_files=True,
                 key="gle_asset_uploader",
             )
@@ -705,6 +806,9 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                         ac2.image(a["data_uri"], width=64)
                     elif a["category"] == "audio" and a.get("data_uri"):
                         ac2.audio(a["data_uri"])
+                    elif a["category"] == "model3d" and a.get("mesh_data"):
+                        md = a["mesh_data"]
+                        ac2.caption(f"🧊 3D Mesh · {md.get('vertex_count', 0)} verts · {md.get('face_count', 0)} tris")
                     if ac3.button("Delete", key=f"as_del_{a['id']}"):
                         delete_asset(project, a["id"])
                         save_project(project)
@@ -744,8 +848,7 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
                     if st.button(f"Load '{tname}' Template", key=f"tpl_launch_{tname}", type="primary"):
                         new_proj = build_template_project(tname, tname)
                         save_project(new_proj)
-                        st.session_state.gle_project = new_proj
-                        st.session_state.pop("gle_selected_obj_id", None)
+                        _switch_active_project(new_proj)
                         st.rerun()
 
             if project.get("tutorial"):
@@ -757,10 +860,10 @@ def show_game_lab_engine_page(page_header, stat_card) -> None:
             rname = st.text_input("Rename Active Project", value=project["name"], key="wk_rname")
             w1, w2, w3 = st.columns(3)
             if w1.button("Rename", key="wk_btn_ren", use_container_width=True) and rname.strip():
-                st.session_state.gle_project = rename_project(project["slug"], rname.strip())
+                _switch_active_project(rename_project(project["slug"], rname.strip()))
                 st.rerun()
             if w2.button("Duplicate", key="wk_btn_dup", use_container_width=True):
-                st.session_state.gle_project = duplicate_project(project["slug"], f"{project['name']} Copy")
+                _switch_active_project(duplicate_project(project["slug"], f"{project['name']} Copy"))
                 st.rerun()
             if w3.button("Delete", key="wk_btn_del", use_container_width=True):
                 delete_project(project["slug"])

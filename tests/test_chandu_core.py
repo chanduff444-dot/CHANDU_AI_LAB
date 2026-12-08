@@ -39,6 +39,7 @@ from core.game_lab_engine import (
     import_asset,
     instantiate_prefab,
     load_project,
+    parse_obj_mesh,
     rename_project,
     save_project,
     update_prefab_and_sync_instances,
@@ -64,6 +65,7 @@ class TestChanduCore(unittest.TestCase):
             "style.py",
             "neocortex_page.py",
             "core/automata_engine.py",
+            "core/game_lab_3d_runtime.py",
             "core/game_lab_engine.py",
             "core/game_lab_runtime.py",
             "core/game_lab_templates.py",
@@ -529,7 +531,7 @@ class TestChanduCore(unittest.TestCase):
             restored = stack.undo(loaded_copy)
             self.assertEqual(restored["name"], "Skyline Unit Test")
 
-            # HTML5 Editor & Standalone Export
+            # HTML5 Editor & Standalone Export (2D + 3D)
             ed_html = build_engine_html(loaded, standalone=False)
             ex_html = export_playable_html(loaded)
             for out_html in (ed_html, ex_html):
@@ -537,6 +539,26 @@ class TestChanduCore(unittest.TestCase):
                 self.assertNotIn("__PROJECT_JSON__", out_html)
                 self.assertNotIn("__STANDALONE_FLAG__", out_html)
                 self.assertIn("stepSimulation", out_html)
+
+            # 3D Modelled Engine: Wavefront .OBJ Import + 3D Export Routing
+            obj_bytes = (
+                b"v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\n"
+                b"f 1 2 3 4\n"
+            )
+            parsed_mesh = parse_obj_mesh(obj_bytes)
+            self.assertEqual(parsed_mesh["vertex_count"], 4)
+            self.assertEqual(parsed_mesh["face_count"], 2)
+
+            proj3d = build_template_project("3D Cyber Parkour", "Parkour 3D Test")
+            self.assertEqual(proj3d["mode"], "3D")
+            asset3d = import_asset(proj3d, "wedge.obj", obj_bytes, root_dir=root)
+            self.assertEqual(asset3d["category"], "model3d")
+            self.assertEqual(asset3d["mesh_data"]["face_count"], 2)
+            html3d = export_playable_html(proj3d)
+            self.assertIn("Parkour 3D Test", html3d)
+            self.assertIn("MESH_BUILDERS", html3d)
+            self.assertIn("project3D", html3d)
+            self.assertNotIn("__PROJECT_JSON__", html3d)
 
 
 if __name__ == "__main__":

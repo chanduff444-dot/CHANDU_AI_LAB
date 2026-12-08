@@ -67,7 +67,7 @@ MODULE_GROUPS: List[Dict] = [
         "subtitle": "2 Modules",
         "items": [
             ("Video Studio", "Video Studio", "5-Phase local NLE: transitions, Color LUTs, TTS, auto-ducking, Karaoke, Code/Chart clips, Screen Recorder, PiP, Projects & GIF", "5-Phase NLE"),
-            ("Game Lab Engine", "Game Lab Engine", "Visual 2D/2.5D scene editor, 22 components, physics, AI, When-If-Do events, WebAudio & standalone HTML5 export", "Game Engine"),
+            ("Game Lab Engine", "Game Lab Engine", "Multi-game 3D & 2D engine: 12 3D models + .OBJ import, physics, AI, When-If-Do events & HTML5 export", "3D/2D Engine"),
         ],
     },
     {

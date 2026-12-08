@@ -13,7 +13,8 @@ from typing import Any, Dict
 
 import streamlit.components.v1 as components
 
-from core.game_lab_engine import PROJECTS_ROOT, slugify
+from core.game_lab_3d_runtime import build_3d_engine_html
+from core.game_lab_engine import PROJECTS_ROOT, get_active_scene, slugify
 
 
 _ENGINE_HTML_TEMPLATE = """<!DOCTYPE html>
@@ -1843,8 +1844,17 @@ _ENGINE_HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def _is_3d_project(project: Dict[str, Any]) -> bool:
+    if str(project.get("mode", "")).upper() == "3D":
+        return True
+    sc = get_active_scene(project)
+    return str(sc.get("mode", "")).upper() == "3D"
+
+
 def build_engine_html(project: Dict[str, Any], standalone: bool = False) -> str:
-    """Build complete HTML5 Interactive Scene Editor + Playable Engine page."""
+    """Build complete HTML5 Interactive Scene Editor + Playable Engine page (3D or 2D)."""
+    if _is_3d_project(project):
+        return build_3d_engine_html(project, standalone=standalone)
     safe_json = json.dumps(project).replace("<", "\\u003c")
     return (
         _ENGINE_HTML_TEMPLATE.replace("__PROJECT_JSON__", safe_json)
