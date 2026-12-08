@@ -18,20 +18,24 @@ import streamlit as st
 # ═══════════════════════════════════════════════════════════════════════════
 
 def load_dqn_weights(path="data/models/snake_dqn.npz"):
-    target = path
-    if not os.path.exists(target):
-        bundled = os.path.join("assets", "pretrained", "snake_dqn.npz")
-        if os.path.exists(bundled):
-            target = bundled
-        else:
-            return None
-    d = np.load(target)
-    return {
-        "W1": d["W1"], "b1": d["b1"],
-        "W2": d["W2"], "b2": d["b2"],
-        "W3": d["W3"], "b3": d["b3"],
-        "_source": target,
-    }
+    keys = ("W1", "b1", "W2", "b2", "W3", "b3")
+    candidates = [path, os.path.join("assets", "pretrained", "snake_dqn.npz")]
+    seen = set()
+    for candidate in candidates:
+        if not candidate or candidate in seen or not os.path.exists(candidate):
+            continue
+        seen.add(candidate)
+        try:
+            d = np.load(candidate)
+            if not all(k in d and np.isfinite(d[k]).all() for k in keys):
+                continue
+            return {
+                **{k: d[k] for k in keys},
+                "_source": candidate,
+            }
+        except Exception:
+            continue
+    return None
 
 
 def forward_pass(weights, x):

@@ -61,11 +61,15 @@ class SimpleNet:
         return self._z3
 
     def backward(self, grad_out, lr):
-        dW3 = self._a2.T @ grad_out;        db3 = grad_out.sum(0)
+        grad_out = np.clip(grad_out, -1.0, 1.0)
+        dW3 = np.clip(self._a2.T @ grad_out, -5.0, 5.0)
+        db3 = np.clip(grad_out.sum(0), -5.0, 5.0)
         d2  = (grad_out @ self.W3.T) * (self._z2 > 0)
-        dW2 = self._a1.T @ d2;             db2 = d2.sum(0)
+        dW2 = np.clip(self._a1.T @ d2, -5.0, 5.0)
+        db2 = np.clip(d2.sum(0), -5.0, 5.0)
         d1  = (d2 @ self.W2.T) * (self._z1 > 0)
-        dW1 = self._x0.T @ d1;             db1 = d1.sum(0)
+        dW1 = np.clip(self._x0.T @ d1, -5.0, 5.0)
+        db1 = np.clip(d1.sum(0), -5.0, 5.0)
         self.W3 -= lr * dW3;  self.b3 -= lr * db3
         self.W2 -= lr * dW2;  self.b2 -= lr * db2
         self.W1 -= lr * dW1;  self.b1 -= lr * db1
@@ -145,7 +149,7 @@ class DQNAgent(BaseAgent):
         q_target = q_online.copy()
         q_target[np.arange(self.batch_size), a] = targets
 
-        grad = 2.0 * (q_online - q_target) / self.batch_size
+        grad = np.clip(2.0 * (q_online - q_target) / self.batch_size, -1.0, 1.0)
         self.online.backward(grad, self.lr)
 
         self._steps += 1

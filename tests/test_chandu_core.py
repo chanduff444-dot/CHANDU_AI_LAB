@@ -689,16 +689,18 @@ class ShowcaseModeTests(unittest.TestCase):
         self.assertTrue(is_showcase_mode())
 
     def test_pretrained_dqn_fallback_loads(self):
+        import numpy as np
         from nn_visualiser import forward_pass, load_dqn_weights
 
         weights = load_dqn_weights(path=str(Path(self.id()).parent / "__missing_dqn__.npz"))
         self.assertIsNotNone(weights)
-        self.assertIn("W1", weights)
-        self.assertIn("W2", weights)
-        self.assertIn("W3", weights)
+        for key in ("W1", "b1", "W2", "b2", "W3", "b3"):
+            self.assertIn(key, weights)
+            self.assertTrue(np.isfinite(weights[key]).all(), f"{key} contains non-finite values")
         acts = forward_pass(weights, [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0])
         self.assertEqual(len(acts), 4)
         self.assertEqual(len(acts[-1]), 3)
+        self.assertTrue(np.isfinite(acts[-1]).all())
 
     def test_physics_nlp_command_parser(self):
         from physics_page import parse_physics_command
