@@ -662,6 +662,17 @@ class TestChanduCore(unittest.TestCase):
         hub = get_ops_hub()
         hub._pool.shutdown(wait=True)
 
+        # Verify background desktop server startup & HTTP telemetry readiness
+        from desktop_app import _choose_available_port, _start_background_server, _wait_for_http_ready
+
+        test_port = _choose_available_port("127.0.0.1", 18765)
+        srv, th = _start_background_server("127.0.0.1", test_port)
+        try:
+            self.assertTrue(_wait_for_http_ready(f"http://127.0.0.1:{test_port}", timeout=10.0))
+        finally:
+            srv.should_exit = True
+            th.join(timeout=3.0)
+
 
 if __name__ == "__main__":
     unittest.main()

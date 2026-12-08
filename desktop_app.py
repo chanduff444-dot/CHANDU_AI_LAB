@@ -2,8 +2,8 @@
 CK LABS — Native Desktop AI Lab Application Entrypoint
 ======================================================
 Launches CK Labs as a dedicated Desktop Application (GPU + Multi-Core CPU):
-  - Backend:  FastAPI + Uvicorn (desktop.server:app) on 127.0.0.1:8765
-  - Default:  Opens native standalone desktop window (pywebview / Edge-App / Chrome-App / CustomTkinter)
+  - Backend:  FastAPI + Uvicorn (desktop.server:app) on 127.0.0.1:8765 (auto-free-port fallback)
+  - Default:  Opens native standalone desktop window (pywebview / isolated Edge-App / Chrome-App)
   - --tk:     Opens CustomTkinter Native Control Center window with live RTX GPU & CPU telemetry
   - --server-only: Runs FastAPI Desktop Engine backend headlessly
 """
@@ -15,29 +15,72 @@ import os
 import shutil
 import socket
 import subprocess
-import sys
 import threading
 import time
+import urllib.request
 import webbrowser
+from pathlib import Path
+from typing import Tuple
 
 import uvicorn
 
 from core.compute_engine import get_hardware_telemetry
+from desktop.server import app as fastapi_app
 
 
-def _wait_for_port(host: str, port: int, timeout: float = 10.0) -> bool:
+APP_PROFILE_DIR = Path("data") / "desktop_app_profile"
+
+
+def _choose_available_port(host: str, preferred_port: int, span: int = 20) -> int:
+    """Return preferred_port if bindable, otherwise find a nearby free port."""
+    for candidate in range(preferred_port, preferred_port + span):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind((host, candidate))
+                return candidate
+            except OSError:
+                continue
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind((host, 0))
+        return int(s.getsockname()[1])
+
+
+def _start_background_server(host: str, port: int) -> Tuple[uvicorn.Server, threading.Thread]:
+    """Start Uvicorn cleanly inside a background thread without main-thread signal errors."""
+    config = uvicorn.Config(fastapi_app, host=host, port=port, log_level="warning")
+    server = uvicorn.Server(config)
+    server.install_signal_handlers = lambda: None  # safe in non-main thread
+    thread = threading.Thread(target=server.run, daemon=True, name="ck-desktop-uvicorn")
+    thread.start()
+    return server, thread
+
+
+def _wait_for_http_ready(url: str, timeout: float = 15.0) -> bool:
+    """Poll GET /api/telemetry until the FastAPI backend returns HTTP 200."""
     deadline = time.time() + timeout
+    health_url = f"{url.rstrip('/')}/api/telemetry"
     while time.time() < deadline:
         try:
-            with socket.create_connection((host, port), timeout=0.35):
-                return True
-        except OSError:
+            with urllib.request.urlopen(health_url, timeout=0.6) as resp:
+                if resp.status == 200:
+                    return True
+        except Exception:
             time.sleep(0.15)
     return False
 
 
+def _hold_foreground(url: str) -> None:
+    print(f"\n[CK Labs Desktop] Backend active at {url}")
+    print("[CK Labs Desktop] Press Ctrl+C or close this window to stop the local engine.\n")
+    try:
+        while True:
+            time.sleep(1.0)
+    except KeyboardInterrupt:
+        pass
+
+
 def _launch_app_window(url: str) -> None:
-    """Open native standalone window via pywebview, Edge/Chrome --app mode, or fallback browser."""
+    """Open native standalone window via pywebview, isolated Edge/Chrome --app mode, or browser."""
     try:
         import webview  # type: ignore
 
@@ -46,6 +89,9 @@ def _launch_app_window(url: str) -> None:
         return
     except Exception:
         pass
+
+    profile_dir = APP_PROFILE_DIR.resolve()
+    profile_dir.mkdir(parents=True, exist_ok=True)
 
     edge_candidates = [
         shutil.which("msedge"),
@@ -56,16 +102,25 @@ def _launch_app_window(url: str) -> None:
     ]
     for exe in edge_candidates:
         if exe and os.path.exists(exe):
-            proc = subprocess.Popen([exe, f"--app={url}", "--window-size=1440,900"])
+            t0 = time.monotonic()
+            proc = subprocess.Popen(
+                [
+                    exe,
+                    f"--app={url}",
+                    "--window-size=1440,900",
+                    "--new-window",
+                    f"--user-data-dir={profile_dir}",
+                ]
+            )
             proc.wait()
+            elapsed = time.monotonic() - t0
+            # If the browser handed off to an existing process and exited immediately, keep server alive
+            if elapsed < 3.0:
+                _hold_foreground(url)
             return
 
     webbrowser.open(url)
-    try:
-        while True:
-            time.sleep(1.0)
-    except KeyboardInterrupt:
-        pass
+    _hold_foreground(url)
 
 
 def _launch_tk_control_center(url: str) -> None:
@@ -80,20 +135,10 @@ def _launch_tk_control_center(url: str) -> None:
     root.geometry("540x360")
     root.configure(fg_color="#f8f9fb")
 
-    hdr = ctk.CTkLabel(
-        root,
-        text="CK Labs Desktop AI OS",
-        font=("Segoe UI", 22, "bold"),
-        text_color="#0f172a",
-    )
+    hdr = ctk.CTkLabel(root, text="CK Labs Desktop AI OS", font=("Segoe UI", 22, "bold"), text_color="#0f172a")
     hdr.pack(pady=(22, 4))
 
-    sub = ctk.CTkLabel(
-        root,
-        text=f"Local Engine Backend Active at {url}",
-        font=("Consolas", 12),
-        text_color="#2563eb",
-    )
+    sub = ctk.CTkLabel(root, text=f"Local Engine Backend Active at {url}", font=("Consolas", 12), text_color="#2563eb")
     sub.pack(pady=(0, 14))
 
     gpu_lbl = ctk.CTkLabel(root, text="GPU: Detecting...", font=("Consolas", 13), text_color="#0b1528")
@@ -150,24 +195,28 @@ def main() -> None:
     parser.add_argument("--tk", action="store_true", help="Open CustomTkinter Desktop Control Center")
     args = parser.parse_args()
 
-    url = f"http://{args.host}:{args.port}"
     if args.server_only:
-        uvicorn.run("desktop.server:app", host=args.host, port=args.port, log_level="warning")
+        uvicorn.run(fastapi_app, host=args.host, port=args.port, log_level="warning")
         return
 
-    srv_thread = threading.Thread(
-        target=uvicorn.run,
-        args=("desktop.server:app",),
-        kwargs={"host": args.host, "port": args.port, "log_level": "warning"},
-        daemon=True,
-    )
-    srv_thread.start()
-    _wait_for_port(args.host, args.port, timeout=12.0)
+    port = _choose_available_port(args.host, args.port)
+    url = f"http://{args.host}:{port}"
+    server, srv_thread = _start_background_server(args.host, port)
+    ready = _wait_for_http_ready(url, timeout=15.0)
+    if not ready:
+        print(f"[CK Labs Desktop] Failed to start local server on {url}.")
+        server.should_exit = True
+        srv_thread.join(timeout=2.0)
+        return
 
-    if args.tk:
-        _launch_tk_control_center(url)
-    else:
-        _launch_app_window(url)
+    try:
+        if args.tk:
+            _launch_tk_control_center(url)
+        else:
+            _launch_app_window(url)
+    finally:
+        server.should_exit = True
+        srv_thread.join(timeout=2.0)
 
 
 if __name__ == "__main__":
