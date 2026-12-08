@@ -65,6 +65,7 @@ class TestChanduCore(unittest.TestCase):
             "style.py",
             "neocortex_page.py",
             "core/automata_engine.py",
+            "core/compute_engine.py",
             "core/game_lab_3d_runtime.py",
             "core/game_lab_engine.py",
             "core/game_lab_runtime.py",
@@ -90,6 +91,8 @@ class TestChanduCore(unittest.TestCase):
             "pages/ops_hub.py",
             "pages/turing_lab.py",
             "pages/video_studio.py",
+            "desktop/server.py",
+            "desktop_app.py",
         ]
         for path in files:
             py_compile.compile(path, doraise=True)
@@ -559,6 +562,42 @@ class TestChanduCore(unittest.TestCase):
             self.assertIn("MESH_BUILDERS", html3d)
             self.assertIn("project3D", html3d)
             self.assertNotIn("__PROJECT_JSON__", html3d)
+
+    def test_desktop_app_compute_engine_and_api(self):
+        from core.compute_engine import ComputeManager, get_hardware_telemetry
+        from desktop.server import (
+            api_game_templates,
+            api_list_files,
+            api_sync_state,
+            api_telemetry,
+            index_page,
+        )
+
+        tel = get_hardware_telemetry()
+        self.assertIn("cpu", tel)
+        self.assertGreaterEqual(tel["cpu"]["cores"], 1)
+        self.assertIn("gpu", tel)
+        self.assertIn("ram", tel)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mgr = ComputeManager(jobs_path=Path(tmpdir) / "jobs.json")
+            j1 = mgr.run_job_sync("matrix_gemm", {"size": 256, "iterations": 2, "workers": 2})
+            self.assertEqual(j1["status"], "DONE")
+            self.assertGreater(j1["result"]["gflops"], 0.0)
+
+            j2 = mgr.run_job_sync("multicore_montecarlo", {"samples": 200000, "workers": 2})
+            self.assertEqual(j2["status"], "DONE")
+            self.assertGreater(j2["result"]["samples_per_sec"], 0)
+            mgr._pool.shutdown(wait=True)
+
+        self.assertIn("telemetry", api_telemetry())
+        self.assertGreaterEqual(len(api_game_templates()["templates"]), 12)
+        self.assertIn("entries", api_list_files())
+        sync_st = api_sync_state()
+        self.assertIn("olap_summary", sync_st)
+        html = index_page().body.decode("utf-8")
+        for section in ("Game Lab Editor", "Local AI Models", "Heavy Computation", "File &amp; Project Manager", "Offline &amp; Web Sync"):
+            self.assertIn(section, html)
 
 
 if __name__ == "__main__":
