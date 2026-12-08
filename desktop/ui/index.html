@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CK Labs — Desktop AI &amp; 3D Game Studio</title>
+<title>CK Labs — Desktop AI, Compute &amp; 3D Studio OS</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -28,39 +28,43 @@
   }
   .app-shell { display: flex; width: 100%; height: 100vh; overflow: hidden; }
   .sidebar {
-    width: 248px; background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 16px 14px; flex-shrink: 0;
+    width: 256px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 14px 12px; flex-shrink: 0;
   }
   .brand {
     display: flex; align-items: center; gap: 10px;
-    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
   }
   .brand-mark {
-    width: 36px; height: 36px; border-radius: 10px; background: var(--navy);
+    width: 34px; height: 34px; border-radius: 10px; background: var(--navy);
     color: #fff; font-weight: 800; font-size: 13px; display: flex;
-    align-items: center; justify-content: center; letter-spacing: -0.5px;
+    align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.15; }
-  .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--cobalt); font-weight: 700; }
-  .nav-list { display: flex; flex-direction: column; gap: 5px; }
+  .brand-title { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--cobalt); font-weight: 700; }
+  .nav-scroll { flex: 1; overflow-y: auto; padding-right: 2px; margin-bottom: 10px; }
+  .nav-domain {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700;
+    color: var(--cobalt); letter-spacing: 0.9px; text-transform: uppercase;
+    margin: 12px 0 4px 6px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; }
   .nav-btn {
-    width: 100%; text-align: left; padding: 9px 11px; border-radius: 10px;
+    width: 100%; text-align: left; padding: 7px 10px; border-radius: 8px;
     border: 1px solid transparent; background: transparent; color: var(--slate);
-    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     display: flex; align-items: center; justify-content: space-between;
-    transition: all 0.14s ease;
+    transition: all 0.13s ease;
   }
   .nav-btn:hover { background: var(--bg); color: var(--ink); border-color: var(--border); }
   .nav-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-  .nav-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; opacity: 0.7; }
   .hw-widget {
     background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-    padding: 11px 12px; display: flex; flex-direction: column; gap: 7px; font-size: 11px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; flex-shrink: 0;
   }
   .hw-row { display: flex; justify-content: space-between; align-items: center; }
-  .hw-k { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); font-weight: 700; }
-  .hw-v { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink); font-weight: 700; }
+  .hw-k { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .hw-v { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink); font-weight: 700; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
     font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
@@ -71,31 +75,32 @@
 
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
   .topbar {
-    height: 54px; background: var(--surface); border-bottom: 1px solid var(--border);
+    height: 52px; background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   }
   .topbar h1 { font-size: 16px; font-weight: 700; color: var(--ink); }
   .topbar-sub { font-size: 12px; color: var(--muted); margin-left: 10px; }
-  .content { flex: 1; overflow-y: auto; padding: 20px 22px; }
+  .content { flex: 1; overflow-y: auto; padding: 18px 22px; }
   .view { display: none; }
   .view.active { display: block; }
 
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 14px; }
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    padding: 15px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
   }
-  .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .kpi-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
-  .kpi-val { font-size: 22px; font-weight: 700; color: var(--ink); margin: 4px 0 2px; }
-  .kpi-sub { font-size: 11.5px; color: var(--slate); }
+  .kpi-val { font-size: 21px; font-weight: 700; color: var(--ink); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 11.5px; color: var(--slate); line-height: 1.4; }
 
   .btn {
-    padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--surface); color: var(--ink); font-family: inherit;
-    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
-    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
   }
   .btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
   .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -103,11 +108,11 @@
   .btn-cobalt { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
   .btn-coral { background: var(--coral); border-color: var(--coral); color: #fff; }
   .input, select, textarea {
-    padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 9px;
-    font-family: inherit; font-size: 12.5px; color: var(--ink); background: #fff;
+    padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-family: inherit; font-size: 12px; color: var(--ink); background: #fff;
   }
 
-  .cores-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end; height: 76px; padding-top: 8px; }
+  .cores-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end; height: 74px; padding-top: 8px; }
   .core-bar-wrap { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
   .core-bar { width: 100%; min-height: 4px; background: linear-gradient(180deg, #2563eb, #60a5fa); border-radius: 4px 4px 2px 2px; transition: height 0.25s; }
   .core-num { font-family: monospace; font-size: 9px; color: var(--muted); }
@@ -115,53 +120,95 @@
   .game-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     flex-wrap: wrap; margin-bottom: 10px; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
   }
   .genre-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   iframe#gameViewport {
-    width: 100%; height: calc(100vh - 210px); min-height: 540px;
+    width: 100%; height: calc(100vh - 205px); min-height: 540px;
     border: 1px solid var(--border); border-radius: 14px; background: #fff;
   }
 
   .chat-box {
-    height: 360px; overflow-y: auto; border: 1px solid var(--border);
+    height: 340px; overflow-y: auto; border: 1px solid var(--border);
     border-radius: 12px; padding: 12px; background: var(--bg);
-    display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px;
   }
-  .msg { padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; max-width: 85%; white-space: pre-wrap; }
+  .msg { padding: 9px 12px; border-radius: 11px; font-size: 12.5px; line-height: 1.5; max-width: 86%; white-space: pre-wrap; }
   .msg.user { align-self: flex-end; background: var(--navy); color: #fff; }
   .msg.ai { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--ink); }
 
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
   th { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); background: var(--bg); }
 
-  .file-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 9px; border-radius: 8px; cursor: pointer; font-size: 12px;
-  }
+  .file-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-size: 12px; }
   .file-row:hover { background: var(--cobalt-soft); }
+  .tape-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .tape-cell {
+    width: 38px; height: 44px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; background: #fff;
+  }
+  .tape-cell.head { border-color: var(--cobalt); background: var(--cobalt-soft); color: var(--cobalt); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+  canvas.lab-canvas { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #f8f9fb; display: block; }
+  pre.code-out { background: #0b1528; color: #e2e8f0; border-radius: 10px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; overflow: auto; max-height: 260px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <div class="app-shell">
   <aside class="sidebar">
-    <div>
-      <div class="brand">
-        <div class="brand-mark">CK</div>
-        <div>
-          <div class="brand-title">CK Labs Desktop</div>
-          <div class="brand-sub">GPU + 24-CORE OS</div>
-        </div>
+    <div class="brand">
+      <div class="brand-mark">CK</div>
+      <div>
+        <div class="brand-title">CK Labs Desktop</div>
+        <div class="brand-sub">GPU + 24-CORE OS (20 MODULES)</div>
       </div>
-      <nav class="nav-list">
-        <button class="nav-btn active" data-view="overview"><span>Studio Overview</span><span class="nav-num">01</span></button>
-        <button class="nav-btn" data-view="gamelab"><span>Game Lab Editor</span><span class="nav-num">02</span></button>
-        <button class="nav-btn" data-view="localai"><span>Local AI Models</span><span class="nav-num">03</span></button>
-        <button class="nav-btn" data-view="compute"><span>Heavy Computation</span><span class="nav-num">04</span></button>
-        <button class="nav-btn" data-view="files"><span>File &amp; Project Manager</span><span class="nav-num">05</span></button>
-        <button class="nav-btn" data-view="sync"><span>Offline &amp; Web Sync</span><span class="nav-num">06</span></button>
-      </nav>
+    </div>
+
+    <div class="nav-scroll">
+      <div class="nav-list">
+        <button class="nav-btn active" data-view="overview"><span>Studio Overview</span></button>
+      </div>
+
+      <div class="nav-domain">01 · Core Intelligence</div>
+      <div class="nav-list">
+        <button class="nav-btn" data-view="brain"><span>Local AI Models / Brain</span></button>
+        <button class="nav-btn" data-view="builder"><span>Builder (App Gen)</span></button>
+        <button class="nav-btn" data-view="knowledge"><span>Knowledge (RAG)</span></button>
+        <button class="nav-btn" data-view="neocortex"><span>Neocortex Tutor</span></button>
+      </div>
+
+      <div class="nav-domain">02 · Data &amp; Parallel Ops</div>
+      <div class="nav-list">
+        <button class="nav-btn" data-view="ops"><span>AI Operations Hub</span></button>
+        <button class="nav-btn" data-view="olap"><span>OLAP 3D Warehouse</span></button>
+        <button class="nav-btn" data-view="dashboard"><span>Cognitive Dashboard</span></button>
+        <button class="nav-btn" data-view="experiments"><span>Experiment Lab</span></button>
+      </div>
+
+      <div class="nav-domain">03 · CS, Theory &amp; Sim</div>
+      <div class="nav-list">
+        <button class="nav-btn" data-view="turing"><span>Turing Machine Lab</span></button>
+        <button class="nav-btn" data-view="automata"><span>Automata Workbench</span></button>
+        <button class="nav-btn" data-view="rlsnake"><span>RL Game Lab</span></button>
+        <button class="nav-btn" data-view="nnvis"><span>NN Visualiser</span></button>
+        <button class="nav-btn" data-view="physics"><span>Physics Sim Lab</span></button>
+      </div>
+
+      <div class="nav-domain">04 · Creative Media</div>
+      <div class="nav-list">
+        <button class="nav-btn" data-view="gamelab"><span>Game Lab Editor (3D/2D)</span></button>
+        <button class="nav-btn" data-view="video"><span>Video Studio (NLE)</span></button>
+      </div>
+
+      <div class="nav-domain">05 · System &amp; DevTools</div>
+      <div class="nav-list">
+        <button class="nav-btn" data-view="compute"><span>Heavy Computation</span></button>
+        <button class="nav-btn" data-view="files"><span>File &amp; Project Manager</span></button>
+        <button class="nav-btn" data-view="tools"><span>Tool System</span></button>
+        <button class="nav-btn" data-view="git"><span>GitHub &amp; Git</span></button>
+        <button class="nav-btn" data-view="sync"><span>Offline &amp; Web Sync</span></button>
+      </div>
     </div>
 
     <div class="hw-widget">
@@ -180,63 +227,244 @@
     <header class="topbar">
       <div style="display:flex; align-items:baseline;">
         <h1 id="topTitle">Studio Overview</h1>
-        <span class="topbar-sub" id="topSub">Native Desktop Execution · Hardware-Accelerated</span>
+        <span class="topbar-sub" id="topSub">Native Desktop OS · All 20 Modules Running Directly on GPU + CPU</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <span class="pill pill-green" id="topWebStatus">Web Dashboard: Stopped</span>
-        <button class="btn" onclick="switchView('sync')">Sync &amp; Settings</button>
+        <button class="btn" onclick="switchView('sync')">Offline &amp; Web Sync</button>
       </div>
     </header>
 
     <div class="content">
-      <!-- 01: STUDIO OVERVIEW -->
+      <!-- OVERVIEW -->
       <section class="view active" id="view-overview">
         <div class="grid-4">
-          <div class="card">
-            <div class="kpi-lbl">Discrete GPU</div>
-            <div class="kpi-val" id="ovGpuName">--</div>
-            <div class="kpi-sub" id="ovGpuSub">VRAM &amp; Thermal Telemetry</div>
-          </div>
-          <div class="card">
-            <div class="kpi-lbl">Processor</div>
-            <div class="kpi-val" id="ovCpuVal">-- Cores</div>
-            <div class="kpi-sub" id="ovCpuSub">Live utilization</div>
-          </div>
-          <div class="card">
-            <div class="kpi-lbl">System Memory</div>
-            <div class="kpi-val" id="ovRamVal">-- GB</div>
-            <div class="kpi-sub" id="ovDiskSub">Workspace storage</div>
-          </div>
-          <div class="card">
-            <div class="kpi-lbl">Local Workspaces</div>
-            <div class="kpi-val" id="ovProjVal">-- Projects</div>
-            <div class="kpi-sub" id="ovJobsSub">Compute jobs recorded</div>
-          </div>
+          <div class="card"><div class="kpi-lbl">Discrete GPU</div><div class="kpi-val" id="ovGpuName">--</div><div class="kpi-sub" id="ovGpuSub">VRAM telemetry</div></div>
+          <div class="card"><div class="kpi-lbl">Processor</div><div class="kpi-val" id="ovCpuVal">-- Cores</div><div class="kpi-sub" id="ovCpuSub">Live utilization</div></div>
+          <div class="card"><div class="kpi-lbl">System Memory</div><div class="kpi-val" id="ovRamVal">-- GB</div><div class="kpi-sub" id="ovDiskSub">Workspace storage</div></div>
+          <div class="card"><div class="kpi-lbl">Projects &amp; Compute</div><div class="kpi-val" id="ovProjVal">-- Projects</div><div class="kpi-sub" id="ovJobsSub">20 Native Modules Active</div></div>
         </div>
-
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-title">
-            <span>24-Core Processor Live Load Monitor</span>
-            <span class="pill pill-cobalt" id="ovRtBadges">Torch · Numba · NVENC</span>
-          </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title"><span>24-Core Processor Live Load Monitor</span><span class="pill pill-cobalt" id="ovRtBadges">Torch · Numba · NVENC</span></div>
           <div class="cores-grid" id="coresGrid"></div>
         </div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title"><span>04 · Game Lab 3D/2D &amp; Video NLE</span></div><p class="kpi-sub" style="margin-bottom:10px;">Build 3D Parkour, Racing, FPS, Tower Defense &amp; FFmpeg H.264 videos locally.</p><button class="btn btn-primary" onclick="switchView('gamelab')">Open Game Lab 3D &rarr;</button> <button class="btn" onclick="switchView('video')">Video Studio</button></div>
+          <div class="card"><div class="card-title"><span>02 · OLAP 3D &amp; Parallel DAG Ops</span></div><p class="kpi-sub" style="margin-bottom:10px;">Rotatable 3D Star Schema Cube, SQL Explorer, and multi-worker DAG execution.</p><button class="btn btn-cobalt" onclick="switchView('olap')">Open OLAP 3D &rarr;</button> <button class="btn" onclick="switchView('ops')">Ops Hub</button></div>
+          <div class="card"><div class="card-title"><span>03 · Turing, Automata, NN &amp; Physics</span></div><p class="kpi-sub" style="margin-bottom:10px;">7-Tuple Turing Simulator, Regex→MinDFA, Neural Net &amp; Projectile Physics.</p><button class="btn btn-coral" onclick="switchView('turing')">Open Turing Lab &rarr;</button> <button class="btn" onclick="switchView('nnvis')">NN Visualiser</button></div>
+        </div>
+      </section>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span>3D &amp; 2D Game Lab Engine</span><span class="pill pill-coral">60 FPS Native Viewport</span></div>
-            <p class="kpi-sub" style="margin-bottom:12px;">Create 3D Parkour, 3D Racing, 3D FPS, 3D Tower Defense &amp; 2D games with direct disk saving and standalone HTML5 builds.</p>
-            <button class="btn btn-primary" onclick="switchView('gamelab')">Open Game Lab Editor &rarr;</button>
+      <!-- 01 CORE INTELLIGENCE -->
+      <section class="view" id="view-brain">
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="aiModelSelect" style="min-width:210px;"><option>Scanning Ollama...</option></select>
+              <button class="btn" onclick="refreshAiModels()">Refresh Models</button>
+              <label style="font-size:12px;"><input type="checkbox" id="brainCreator" /> Creator Mode</label>
+              <span class="pill pill-green" id="aiStatusPill">Checking Ollama...</span>
+            </div>
+            <span class="pill pill-cobalt" id="aiSpeedBadge">RTX GPU Ready</span>
           </div>
-          <div class="card">
-            <div class="card-title"><span>Heavy GPU + Multi-Core Compute</span><span class="pill pill-cobalt">Direct Local Execution</span></div>
-            <p class="kpi-sub" style="margin-bottom:12px;">Bypass web browser overhead — run multi-threaded PyTorch GEMM, Numba parallel 3D N-body physics, and Ollama GPU inference directly on hardware.</p>
-            <button class="btn btn-cobalt" onclick="switchView('compute')">Launch Heavy Compute &rarr;</button>
+        </div>
+        <div class="card">
+          <div class="chat-box" id="aiChatBox"><div class="msg ai">CK Labs Hybrid AI Brain ready. Prompts run locally on your Ollama GPU models.</div></div>
+          <div style="display:flex; gap:8px;">
+            <input class="input" id="aiPromptInput" style="flex:1;" placeholder="Ask about code, algorithms, physics, or architecture..." />
+            <button class="btn btn-primary" onclick="sendBrainPrompt()">Send (Local GPU)</button>
           </div>
         </div>
       </section>
 
-      <!-- 02: GAME LAB EDITOR (3D & 2D) -->
+      <section class="view" id="view-builder">
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input class="input" id="builderPrompt" style="flex:1;" value="Interactive Pomodoro & Focus Timer with Chart" placeholder="Describe any web/tool app to build..." />
+            <label style="font-size:12px;"><input type="checkbox" id="builderDebate" checked /> Multi-Agent Debate</label>
+            <button class="btn btn-primary" onclick="runBuilder()">Generate App</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Live App Preview</div><iframe id="builderPreview" style="width:100%; height:400px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;"></iframe></div>
+          <div class="card"><div class="card-title"><span>Debate Notes &amp; Generated HTML5</span><span class="pill pill-cobalt" id="builderModel">Ready</span></div><pre class="code-out" id="builderNotes" style="margin-bottom:8px; max-height:110px;"></pre><pre class="code-out" id="builderCode" style="max-height:270px;"></pre></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-knowledge">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Ingest Notes into Vector / Local RAG Store</span><span class="pill pill-cobalt" id="kbStatsPill">0 chunks</span></div>
+            <input class="input" id="kbTitle" style="width:100%; margin-bottom:8px;" placeholder="Document title (e.g. Transformer Attention Notes)" />
+            <textarea id="kbText" style="width:100%; height:220px; margin-bottom:8px;" placeholder="Paste study material, lecture notes, or code docs here..."></textarea>
+            <button class="btn btn-primary" onclick="ingestKnowledge()">Ingest &amp; Chunk</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Semantic Knowledge Query</span></div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input class="input" id="kbQuery" style="flex:1;" placeholder="Ask a question from your ingested notes..." />
+              <button class="btn btn-cobalt" onclick="queryKnowledge()">Search &amp; Answer</button>
+            </div>
+            <div id="kbAnswer" style="font-size:12.5px; line-height:1.5; margin-bottom:10px;"></div>
+            <div id="kbMatches"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-neocortex">
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input class="input" id="neoTopic" style="flex:1;" value="Backpropagation & Gradient Descent" placeholder="Concept topic to learn..." />
+            <select id="neoLang"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option></select>
+            <label style="font-size:12px;"><input type="checkbox" id="neoTts" /> Offline TTS Audio</label>
+            <button class="btn btn-primary" onclick="runNeocortex()">Explain Concept</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Structured Lesson</span><audio id="neoAudio" controls style="display:none; height:28px;"></audio></div>
+          <pre class="code-out" id="neoOut" style="background:#f8f9fb; color:#0f172a; border:1px solid #e5e7eb; max-height:420px;"></pre>
+        </div>
+      </section>
+
+      <!-- 02 DATA & PARALLEL OPS -->
+      <section class="view" id="view-ops">
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-title"><span>Parallel DAG AI Operations Hub</span><div><button class="btn btn-primary" onclick="runDemoDag()">Submit 3-Stage Parallel DAG</button> <button class="btn" onclick="refreshOps()">Refresh</button></div></div>
+          <div class="kpi-sub" id="opsStatsLbl">Loading worker pool...</div>
+        </div>
+        <div class="card"><table><thead><tr><th>Task ID</th><th>Name</th><th>Type</th><th>Status</th><th>Worker</th><th>Duration</th></tr></thead><tbody id="opsBody"></tbody></table></div>
+      </section>
+
+      <section class="view" id="view-olap">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Interactive 3D OLAP Warehouse Cube (Drag to Rotate)</span><button class="btn" onclick="loadOlapCube()">Refresh Cube</button></div>
+            <canvas class="lab-canvas" id="olapCanvas" width="520" height="320"></canvas>
+            <div class="kpi-sub" id="olapSummary" style="margin-top:8px;">Loading warehouse...</div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Star-Schema Analytical SQL Explorer</span></div>
+            <select id="olapSqlPreset" style="width:100%; margin-bottom:8px;" onchange="document.getElementById('olapSqlBox').value=this.value"></select>
+            <textarea id="olapSqlBox" style="width:100%; height:110px; font-family:monospace; margin-bottom:8px;">SELECT feat.feature_name, SUM(f.access_count) AS accesses FROM fact_feature_access f JOIN dim_feature feat ON f.feature_key = feat.feature_key GROUP BY feat.feature_name ORDER BY accesses DESC;</textarea>
+            <button class="btn btn-cobalt" onclick="runOlapSql()">Run SQL Query</button>
+            <div style="overflow:auto; max-height:175px; margin-top:10px;"><table id="olapSqlTable"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-dashboard">
+        <div class="grid-4" id="csiCards"></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Skill Mastery Matrix</div><table><thead><tr><th>Skill</th><th>Interactions</th><th>Mastery Score</th></tr></thead><tbody id="csiSkillsBody"></tbody></table></div>
+          <div class="card"><div class="card-title">Adaptive Guidance</div><div id="csiGuidance" class="kpi-sub"></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-experiments">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Log ML Experiment Run</span><a class="btn btn-coral" href="/api/experiments/pdf" download>⬇ PDF Report</a></div>
+            <div class="grid-2"><input class="input" id="expName" placeholder="Project / Run Name" /><input class="input" id="expModel" placeholder="Model (e.g. DQN, Ollama)" /></div>
+            <div class="grid-3"><input class="input" id="expData" placeholder="Dataset" value="local" /><input class="input" id="expAcc" type="number" step="0.01" value="0.92" /><input class="input" id="expLoss" type="number" step="0.01" value="0.14" /></div>
+            <input class="input" id="expNotes" style="width:100%; margin-bottom:8px;" placeholder="Notes" />
+            <button class="btn btn-primary" onclick="logExperimentRun()">Log Experiment</button>
+          </div>
+          <div class="card"><div class="card-title">Analysis Summary</div><pre class="code-out" id="expAnalysis" style="background:#f8f9fb; color:#0f172a; border:1px solid #e5e7eb;"></pre></div>
+        </div>
+        <div class="card"><table><thead><tr><th>Name</th><th>Model</th><th>Dataset</th><th>Accuracy</th><th>Loss</th><th>Timestamp</th></tr></thead><tbody id="expBody"></tbody></table></div>
+      </section>
+
+      <!-- 03 CS, THEORY & SIMULATION -->
+      <section class="view" id="view-turing">
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="tmPreset" style="min-width:260px;"></select>
+            <input class="input" id="tmInput" style="width:160px;" value="1011" placeholder="Tape input" />
+            <button class="btn btn-primary" onclick="runTuringMachine()">Simulate TM</button>
+            <button class="btn" onclick="stepTuringFrame(-1)">◀ Step</button>
+            <button class="btn btn-cobalt" onclick="stepTuringFrame(1)">Step ▶</button>
+            <span class="pill pill-green" id="tmStatusBadge">Ready</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span id="tmStepTitle">Tape View</span><span class="kpi-sub" id="tmOutputLbl">Output: --</span></div>
+          <div class="tape-row" id="tmTapeRow"></div>
+          <div class="kpi-sub" id="tmFormalLbl"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-automata">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">Regex → NFA → DFA → Min-DFA</div>
+            <input class="input" id="autRegex" style="width:100%; margin-bottom:6px;" value="(a|b)*abb" />
+            <input class="input" id="autStr" style="width:100%; margin-bottom:8px;" value="aabb" />
+            <button class="btn btn-primary" onclick="runAutomataRegex()">Compile &amp; Simulate</button>
+            <pre class="code-out" id="autRegexOut" style="margin-top:8px; max-height:200px;"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title">Pushdown Automaton (PDA)</div>
+            <select id="autPdaSel" style="width:100%; margin-bottom:6px;"></select>
+            <input class="input" id="autPdaStr" style="width:100%; margin-bottom:8px;" value="aabb" />
+            <button class="btn btn-cobalt" onclick="runAutomataPda()">Run PDA Stack</button>
+            <pre class="code-out" id="autPdaOut" style="margin-top:8px; max-height:200px;"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title">CFG Parse Tree &amp; FIRST/FOLLOW</div>
+            <select id="autCfgSel" style="width:100%; margin-bottom:6px;"></select>
+            <input class="input" id="autCfgStr" style="width:100%; margin-bottom:8px;" value="id + id * id" />
+            <button class="btn btn-coral" onclick="runAutomataCfg()">Parse Grammar</button>
+            <pre class="code-out" id="autCfgOut" style="margin-top:8px; max-height:200px;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-rlsnake">
+        <div class="card">
+          <div class="card-title"><span>RL Snake Agent Demo (Core SnakeGame Environment)</span><div><button class="btn btn-primary" onclick="runRlSnake()">Run AI Episode Replay</button> <span class="pill pill-cobalt" id="rlScorePill">Score: 0</span></div></div>
+          <canvas class="lab-canvas" id="rlCanvas" width="384" height="384" style="max-width:384px;"></canvas>
+        </div>
+      </section>
+
+      <section class="view" id="view-nnvis">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Interactive Neural Network Architecture Canvas</span><button class="btn btn-primary" onclick="drawNeuralNet()">Pulse Forward Pass</button></div>
+            <canvas class="lab-canvas" id="nnCanvas" width="560" height="320"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">Layer Topology &amp; Input Signals</div>
+            <label class="kpi-lbl">Layers (comma-separated)</label>
+            <input class="input" id="nnLayers" style="width:100%; margin:4px 0 10px;" value="3, 5, 4, 2" oninput="drawNeuralNet()" />
+            <label class="kpi-lbl">Input x1</label><input type="range" id="nnIn1" min="-1" max="1" step="0.1" value="0.8" style="width:100%;" oninput="drawNeuralNet()" />
+            <label class="kpi-lbl">Input x2</label><input type="range" id="nnIn2" min="-1" max="1" step="0.1" value="-0.4" style="width:100%;" oninput="drawNeuralNet()" />
+            <label class="kpi-lbl">Input x3</label><input type="range" id="nnIn3" min="-1" max="1" step="0.1" value="0.5" style="width:100%;" oninput="drawNeuralNet()" />
+            <div class="kpi-sub" id="nnOutLbl" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-physics">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Projectile &amp; Gravity 60fps Simulator</span><div><button class="btn btn-primary" onclick="launchProjectile()">Fire Projectile</button></div></div>
+            <canvas class="lab-canvas" id="phyCanvas" width="540" height="290"></canvas>
+            <div class="grid-3" style="margin-top:8px; margin-bottom:0;">
+              <div><label class="kpi-lbl">Angle (deg)</label><input class="input" id="phyAngle" type="number" value="45" style="width:100%;" /></div>
+              <div><label class="kpi-lbl">Speed (m/s)</label><input class="input" id="phyVel" type="number" value="68" style="width:100%;" /></div>
+              <div><label class="kpi-lbl">Gravity</label><input class="input" id="phyGrav" type="number" value="9.8" step="0.2" style="width:100%;" /></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Local AI Physics Problem Solver</div>
+            <textarea id="phyProblem" style="width:100%; height:110px; margin-bottom:8px;">A ball is launched at 30 m/s at 45 degrees. Compute max height, time of flight, and range.</textarea>
+            <button class="btn btn-cobalt" onclick="solvePhysicsProblem()">Solve Physics</button>
+            <pre class="code-out" id="phyAnswer" style="background:#f8f9fb; color:#0f172a; border:1px solid #e5e7eb; margin-top:8px; max-height:190px;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 CREATIVE MEDIA -->
       <section class="view" id="view-gamelab">
         <div class="game-bar">
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -244,122 +472,111 @@
             <button class="btn btn-primary" onclick="createNewGamePrompt()">+ New Project</button>
             <a class="btn btn-coral" id="btnDownloadBuild" href="/api/games/export/3d_cyber_parkour" download>⬇ Export Playable HTML</a>
           </div>
-          <span class="pill pill-cobalt" id="gameModeBadge">3D + 2D MULTI-GAME STUDIO</span>
+          <span class="pill pill-cobalt">3D + 2D MULTI-GAME STUDIO</span>
         </div>
         <div class="genre-strip" id="genreStrip"></div>
         <iframe id="gameViewport" src="about:blank"></iframe>
       </section>
 
-      <!-- 03: LOCAL AI MODELS (OLLAMA GPU) -->
-      <section class="view" id="view-localai">
-        <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <div style="display:flex; gap:8px; align-items:center;">
-              <select id="aiModelSelect" style="min-width:220px;"><option>Scanning Ollama...</option></select>
-              <button class="btn" onclick="refreshAiModels()">Refresh Models</button>
-              <span class="pill pill-green" id="aiStatusPill">Checking Ollama...</span>
+      <section class="view" id="view-video">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Video Studio — FFmpeg Local NLE Renderer</span><span class="pill pill-cobalt" id="vidFfmpegPill">Checking FFmpeg...</span></div>
+            <input class="input" id="vidTitle" style="width:100%; margin-bottom:8px;" value="CK Labs 3D Showcase" placeholder="Video title" />
+            <textarea id="vidBody" style="width:100%; height:90px; margin-bottom:8px;">Local H.264 render powered by CK Labs Desktop CPU & GPU Engine.</textarea>
+            <div class="grid-2">
+              <select id="vidLut"><option>Default (Natural)</option><option>Chandu Gold</option><option>Teal &amp; Orange</option><option>Cyber Neon</option><option>Noir B&amp;W</option></select>
+              <label style="font-size:12px;"><input type="checkbox" id="vidKaraoke" checked /> Gold Karaoke Captions</label>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <label class="kpi-lbl">Temp</label>
-              <input id="aiTemp" type="number" min="0" max="1" step="0.1" value="0.3" style="width:72px;" />
-              <span class="pill pill-cobalt" id="aiSpeedBadge">Ready</span>
-            </div>
+            <button class="btn btn-primary" onclick="renderVideo()">Render Local H.264 MP4</button>
+            <div id="vidList" style="margin-top:12px; max-height:190px; overflow-y:auto;"></div>
           </div>
-        </div>
-        <div class="card">
-          <div class="chat-box" id="aiChatBox">
-            <div class="msg ai">Local AI Models ready. Prompts run 100% locally via Ollama on your RTX 5070 GPU &amp; CPU.</div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <input class="input" id="aiPromptInput" style="flex:1;" placeholder="Ask your local GPU model anything (code, 3D game logic, math, physics)..." />
-            <button class="btn btn-primary" onclick="sendAiPrompt()">Send (Local GPU)</button>
+          <div class="card">
+            <div class="card-title"><span>Preview &amp; GIF Export</span><button class="btn btn-coral" onclick="exportSelectedGif()">Convert Last Video → GIF</button></div>
+            <video id="vidPlayer" controls style="width:100%; border-radius:10px; background:#0b1528; max-height:310px;"></video>
           </div>
         </div>
       </section>
 
-      <!-- 04: HEAVY COMPUTATION (GPU + 24-CORE CPU) -->
+      <!-- 05 SYSTEM & DEVTOOLS -->
       <section class="view" id="view-compute">
-        <div class="card" id="cudaHintCard" style="display:none; margin-bottom:14px; background:#fff4f0; border-color:#fed7ca;">
+        <div class="card" id="cudaHintCard" style="display:none; margin-bottom:12px; background:#fff4f0; border-color:#fed7ca;">
           <div class="card-title" style="color:#c2410c;">NVIDIA GPU Detected — Optional PyTorch CUDA Wheel Upgrade</div>
-          <div style="font-size:12px; color:#7c2d12;">Your RTX 5070 is active for Ollama LLM inference &amp; OpenGL/WebGL2, while the current PyTorch wheel is CPU-only (`+cpu`). Run to enable Tensor CUDA acceleration: <code id="cudaHintCmd"></code></div>
+          <div style="font-size:12px; color:#7c2d12;">Run to enable Tensor CUDA alongside Ollama GPU: <code id="cudaHintCmd"></code></div>
         </div>
-
         <div class="grid-4">
-          <div class="card">
-            <div class="card-title"><span>Tensor Matrix GEMM</span></div>
-            <div class="kpi-sub" style="margin-bottom:8px;">Float32 N×N matmul GFLOPS benchmark</div>
-            <label class="kpi-lbl">Size (N)</label>
-            <input class="input" id="gemmSize" type="number" value="1024" min="128" max="4096" step="128" style="width:100%; margin:4px 0 8px;" />
-            <button class="btn btn-primary" style="width:100%;" onclick="runCompute('matrix_gemm', {size: Number(document.getElementById('gemmSize').value), iterations: 6})">Run GEMM</button>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>Numba 3D N-Body</span></div>
-            <div class="kpi-sub" style="margin-bottom:8px;">JIT parallel 3D particle gravity solver</div>
-            <label class="kpi-lbl">Particles</label>
-            <input class="input" id="nbodyN" type="number" value="600" min="100" max="2500" step="100" style="width:100%; margin:4px 0 8px;" />
-            <button class="btn btn-cobalt" style="width:100%;" onclick="runCompute('numba_nbody', {particles: Number(document.getElementById('nbodyN').value), steps: 10})">Run N-Body</button>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>24-Core Monte Carlo</span></div>
-            <div class="kpi-sub" style="margin-bottom:8px;">Parallel stochastic workers pool</div>
-            <label class="kpi-lbl">Workers</label>
-            <input class="input" id="mcWorkers" type="number" value="12" min="1" max="24" style="width:100%; margin:4px 0 8px;" />
-            <button class="btn btn-primary" style="width:100%;" onclick="runCompute('multicore_montecarlo', {samples: 6000000, workers: Number(document.getElementById('mcWorkers').value)})">Run Pool</button>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>Formal CS Stress</span></div>
-            <div class="kpi-sub" style="margin-bottom:8px;">Parallel DFA + Turing O(n) suites</div>
-            <label class="kpi-lbl">Suites</label>
-            <input class="input" id="csRounds" type="number" value="12" min="2" max="40" style="width:100%; margin:4px 0 8px;" />
-            <button class="btn btn-coral" style="width:100%;" onclick="runCompute('automata_turing_stress', {rounds: Number(document.getElementById('csRounds').value), workers: 8})">Run Stress</button>
-          </div>
+          <div class="card"><div class="card-title">Tensor Matrix GEMM</div><input class="input" id="gemmSize" type="number" value="1024" style="width:100%; margin-bottom:8px;" /><button class="btn btn-primary" style="width:100%;" onclick="runCompute('matrix_gemm', {size: Number(document.getElementById('gemmSize').value), iterations: 6})">Run GEMM</button></div>
+          <div class="card"><div class="card-title">Numba 3D N-Body</div><input class="input" id="nbodyN" type="number" value="600" style="width:100%; margin-bottom:8px;" /><button class="btn btn-cobalt" style="width:100%;" onclick="runCompute('numba_nbody', {particles: Number(document.getElementById('nbodyN').value), steps: 10})">Run N-Body</button></div>
+          <div class="card"><div class="card-title">24-Core Monte Carlo</div><input class="input" id="mcWorkers" type="number" value="12" style="width:100%; margin-bottom:8px;" /><button class="btn btn-primary" style="width:100%;" onclick="runCompute('multicore_montecarlo', {samples: 6000000, workers: Number(document.getElementById('mcWorkers').value)})">Run Pool</button></div>
+          <div class="card"><div class="card-title">Formal CS Stress</div><input class="input" id="csRounds" type="number" value="12" style="width:100%; margin-bottom:8px;" /><button class="btn btn-coral" style="width:100%;" onclick="runCompute('automata_turing_stress', {rounds: Number(document.getElementById('csRounds').value), workers: 8})">Run Stress</button></div>
         </div>
-
-        <div class="card">
-          <div class="card-title"><span>Compute Execution Queue &amp; Results</span><button class="btn" onclick="refreshComputeJobs()">Refresh</button></div>
-          <table>
-            <thead><tr><th>Job ID</th><th>Workload</th><th>Status</th><th>Backend</th><th>Throughput</th><th>Duration</th></tr></thead>
-            <tbody id="computeJobsBody"></tbody>
-          </table>
-        </div>
+        <div class="card"><div class="card-title"><span>Compute Queue</span><button class="btn" onclick="refreshComputeJobs()">Refresh</button></div><table><thead><tr><th>Job ID</th><th>Workload</th><th>Status</th><th>Backend</th><th>Throughput</th><th>Duration</th></tr></thead><tbody id="computeJobsBody"></tbody></table></div>
       </section>
 
-      <!-- 05: FILE & PROJECT MANAGER -->
       <section class="view" id="view-files">
-        <div class="card" style="margin-bottom:12px;">
+        <div class="card" style="margin-bottom:10px;">
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
             <div id="fileShortcuts" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
             <div style="display:flex; gap:6px;">
-              <button class="btn" onclick="openInOs('explorer')">Open in Explorer</button>
-              <button class="btn btn-primary" onclick="openInOs('vscode')">Open in VS Code</button>
+              <button class="btn" onclick="analyzeOpenedFile('summarize')">AI Summarize</button>
+              <button class="btn" onclick="analyzeOpenedFile('security')">AI Security Check</button>
+              <button class="btn" onclick="openInOs('explorer')">Explorer</button>
+              <button class="btn btn-primary" onclick="openInOs('vscode')">VS Code</button>
             </div>
           </div>
-          <div style="margin-top:8px; font-family:monospace; font-size:11.5px; color:#475569;" id="curPathLbl">Workspace</div>
+          <div style="margin-top:6px; font-family:monospace; font-size:11px; color:#475569;" id="curPathLbl">Workspace</div>
         </div>
-
         <div class="grid-2">
-          <div class="card" style="height:470px; overflow-y:auto;">
-            <div class="card-title"><span>Directory Entries</span><button class="btn" onclick="browseUp()">⬆ Up</button></div>
-            <div id="fileList"></div>
+          <div class="card" style="height:440px; overflow-y:auto;"><div class="card-title"><span>Files</span><button class="btn" onclick="browseUp()">⬆ Up</button></div><div id="fileList"></div></div>
+          <div class="card" style="height:440px; display:flex; flex-direction:column; gap:8px;"><div class="card-title"><span id="editorFileTitle">Inline Editor</span><button class="btn btn-primary" onclick="saveCurrentFile()">Save File</button></div><textarea id="fileEditorArea" style="flex:1; font-family:monospace; font-size:11.5px; resize:none;"></textarea><pre class="code-out" id="aiFileAnalysisOut" style="display:none; max-height:130px;"></pre></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-tools">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Local Terminal &amp; App Launcher</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <input class="input" id="termCmd" style="flex:1;" value="python --version" placeholder="CLI command..." />
+              <button class="btn btn-primary" onclick="runTerminalCmd()">Run CMD</button>
+            </div>
+            <pre class="code-out" id="termOut" style="margin-bottom:10px; max-height:170px;"></pre>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn" onclick="launchOsApp('code')">VS Code</button>
+              <button class="btn" onclick="launchOsApp('explorer')">Explorer</button>
+              <button class="btn" onclick="launchOsApp('notepad')">Notepad</button>
+              <button class="btn" onclick="launchOsApp('taskmgr')">Task Manager</button>
+            </div>
           </div>
-          <div class="card" style="height:470px; display:flex; flex-direction:column; gap:8px;">
-            <div class="card-title"><span id="editorFileTitle">Inline File Editor</span><button class="btn btn-primary" onclick="saveCurrentFile()">Save File</button></div>
-            <textarea id="fileEditorArea" style="flex:1; font-family:monospace; font-size:12px; resize:none;" placeholder="Click any text/code/JSON file on the left to inspect or edit it..."></textarea>
+          <div class="card">
+            <div class="card-title">Python Code Runner</div>
+            <textarea id="pyCodeBox" style="width:100%; height:140px; font-family:monospace; margin-bottom:8px;">import platform, psutil
+print("CPU Cores:", psutil.cpu_count(), "| Free RAM GB:", round(psutil.virtual_memory().available/1e9, 2))</textarea>
+            <button class="btn btn-cobalt" onclick="runPythonSnippet()">Execute Python</button>
+            <pre class="code-out" id="pyOut" style="margin-top:8px; max-height:140px;"></pre>
           </div>
         </div>
       </section>
 
-      <!-- 06: OFFLINE MODE & OPTIONAL WEB DASHBOARD SYNC -->
+      <section class="view" id="view-git">
+        <div class="card">
+          <div class="card-title"><span>GitHub &amp; Local Git Repository Status</span><button class="btn btn-primary" onclick="refreshGitStatus()">Refresh Git</button></div>
+          <div class="kpi-sub" id="gitBranchLbl" style="margin-bottom:8px;"></div>
+          <pre class="code-out" id="gitStatusOut" style="margin-bottom:10px;"></pre>
+          <pre class="code-out" id="gitLogOut"></pre>
+        </div>
+      </section>
+
       <section class="view" id="view-sync">
         <div class="grid-2">
           <div class="card">
             <div class="card-title"><span>Strict Offline Mode</span><span class="pill pill-green" id="syncOfflineBadge">ENABLED</span></div>
-            <p class="kpi-sub" style="margin-bottom:14px;">All Game Lab 3D/2D rendering, Local AI inference, Heavy Computation, and Project files execute locally with zero cloud dependency.</p>
+            <p class="kpi-sub" style="margin-bottom:12px;">All 20 CK Labs modules run 100% locally on your GPU &amp; CPU with zero cloud dependency.</p>
             <button class="btn btn-primary" onclick="toggleOfflineMode()">Toggle Offline Mode</button>
           </div>
           <div class="card">
             <div class="card-title"><span>Optional Lightweight Web Dashboard (Streamlit)</span><span class="pill pill-cobalt" id="syncWebBadge">Stopped</span></div>
-            <p class="kpi-sub" style="margin-bottom:14px;">Start the optional Streamlit analytics/report web UI on demand or sync all Desktop telemetry &amp; compute logs into the shared SQLite OLAP Warehouse.</p>
+            <p class="kpi-sub" style="margin-bottom:12px;">Launch the optional Streamlit web UI on demand or sync desktop telemetry into the shared SQLite OLAP Warehouse.</p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-cobalt" onclick="webDashAction('start')">Start Web Dashboard</button>
               <button class="btn" onclick="webDashAction('stop')">Stop Web Dashboard</button>
@@ -367,279 +584,11 @@
             </div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-title"><span>Shared SQLite Star-Schema Warehouse Summary</span><span class="kpi-sub" id="lastSyncLbl">Last Sync: --</span></div>
-          <div class="grid-4" id="olapCards" style="margin-bottom:0;"></div>
-        </div>
+        <div class="card"><div class="card-title"><span>Shared SQLite Star-Schema Warehouse Summary</span><span class="kpi-sub" id="lastSyncLbl">Last Sync: --</span></div><div class="grid-4" id="olapCards" style="margin-bottom:0;"></div></div>
       </section>
     </div>
   </main>
 </div>
-
-<script>
-const META = {
-  overview: ["Studio Overview", "Native Desktop Execution · GPU + Multi-Core Telemetry"],
-  gamelab: ["Game Lab Editor (3D & 2D)", "Direct Disk Persistence · Zero Web Reruns"],
-  localai: ["Local AI Models", "Offline Ollama Inference on Local GPU"],
-  compute: ["Heavy Computation", "Multi-Core CPU Threads + Numba JIT + PyTorch"],
-  files: ["File & Project Manager", "Local Workspace Explorer & Inline Code Editor"],
-  sync: ["Offline Mode & Web Sync", "Strict Local Isolation & Optional Streamlit/OLAP Sync"]
-};
-
-let currentOffline = true;
-let currentDir = "";
-let parentDir = "";
-let openedFilePath = "";
-
-function switchView(name) {
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
-  document.getElementById("topTitle").textContent = META[name][0];
-  document.getElementById("topSub").textContent = META[name][1];
-  if (name === "gamelab") initGameLab();
-  if (name === "localai") refreshAiModels();
-  if (name === "compute") refreshComputeJobs();
-  if (name === "files" && !currentDir) browseFiles("");
-  if (name === "sync") refreshSyncState();
-}
-document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-
-async function pollTelemetry() {
-  try {
-    const r = await fetch("/api/telemetry");
-    const d = await r.json();
-    const t = d.telemetry;
-    currentOffline = d.offline_mode;
-
-    document.getElementById("sbClock").textContent = t.timestamp;
-    document.getElementById("sbModePill").textContent = d.offline_mode ? "OFFLINE LOCAL" : "SYNC ENABLED";
-    document.getElementById("sbGpu").textContent = (t.gpu.name || "GPU").replace("NVIDIA GeForce ", "");
-    document.getElementById("sbVram").textContent = t.gpu.available ? `${t.gpu.utilization_pct}% · ${t.gpu.vram_used_mb}MB · ${t.gpu.temp_c}°C` : "No GPU";
-    document.getElementById("sbCpu").textContent = `${t.cpu.utilization_pct}% (${t.cpu.cores}c)`;
-    document.getElementById("sbRam").textContent = `${t.ram.used_gb}/${t.ram.total_gb} GB`;
-
-    const ws = document.getElementById("topWebStatus");
-    ws.textContent = d.web_dashboard_running ? `Web Dashboard: Running :${d.web_dashboard_port}` : "Web Dashboard: Stopped";
-
-    document.getElementById("ovGpuName").textContent = t.gpu.available ? `${t.gpu.utilization_pct}%` : "CPU";
-    document.getElementById("ovGpuSub").textContent = t.gpu.available ? `${t.gpu.name} · ${t.gpu.vram_used_mb}/${t.gpu.vram_total_mb} MB` : "Integrated / CPU mode";
-    document.getElementById("ovCpuVal").textContent = `${t.cpu.cores} Cores`;
-    document.getElementById("ovCpuSub").textContent = `${t.cpu.utilization_pct}% total utilization`;
-    document.getElementById("ovRamVal").textContent = `${t.ram.used_gb} / ${t.ram.total_gb} GB`;
-    document.getElementById("ovDiskSub").textContent = `Disk ${t.disk.used_gb}/${t.disk.total_gb} GB`;
-    document.getElementById("ovProjVal").textContent = `${d.project_count} Projects`;
-    document.getElementById("ovJobsSub").textContent = `${d.compute_jobs_count} compute jobs recorded`;
-    document.getElementById("ovRtBadges").textContent =
-      `PyTorch ${t.runtimes.torch} · Numba: ${t.runtimes.numba_jit ? "ON" : "OFF"} · NVENC: ${t.runtimes.ffmpeg_nvenc ? "ON" : "OFF"}`;
-
-    if (t.runtimes.cuda_upgrade_hint) {
-      document.getElementById("cudaHintCard").style.display = "block";
-      document.getElementById("cudaHintCmd").textContent = t.runtimes.cuda_upgrade_hint;
-    }
-
-    const cg = document.getElementById("coresGrid");
-    if (cg && t.cpu.per_core) {
-      cg.innerHTML = t.cpu.per_core.slice(0, 24).map((val, i) =>
-        `<div class="core-bar-wrap"><div class="core-bar" style="height:${Math.max(6, val)}%"></div><span class="core-num">C${i}</span></div>`
-      ).join("");
-    }
-  } catch (e) {}
-}
-pollTelemetry();
-setInterval(pollTelemetry, 2200);
-
-// ── Game Lab Editor ────────────────────────────────────────────────────────
-let gameInitDone = false;
-async function initGameLab() {
-  const r = await fetch("/api/games/projects");
-  const d = await r.json();
-  const sel = document.getElementById("gameProjSelect");
-  const cur = sel.value;
-  sel.innerHTML = (d.projects || []).map(p => `<option value="${p.slug}">${p.name} (${p.mode})</option>`).join("");
-  if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
-  if (!gameInitDone && sel.value) {
-    gameInitDone = true;
-    loadGameViewport(sel.value);
-  }
-  const genres = [
-    ["🧊 3D Parkour", "3D Cyber Parkour"],
-    ["🏎️ 3D Racing", "3D Apex Racing"],
-    ["🎯 3D FPS", "3D Mech Arena FPS"],
-    ["🗼 3D Defense", "3D Bastion Defense"],
-    ["🌐 Blank 3D", "Blank 3D World"],
-    ["🏃 2D Platformer", "Skyline Platformer"],
-    ["🔫 2D Shooter", "Neon Top-Down Shooter"],
-    ["🧩 2D Puzzle", "Crate & Switch Puzzle"]
-  ];
-  document.getElementById("genreStrip").innerHTML = genres.map(([lbl, tpl]) =>
-    `<button class="btn" onclick="launchTemplate('${tpl}')">${lbl}</button>`
-  ).join("");
-}
-
-function loadGameViewport(slug) {
-  if (!slug) return;
-  document.getElementById("gameViewport").src = "/api/games/viewport/" + encodeURIComponent(slug);
-  document.getElementById("btnDownloadBuild").href = "/api/games/export/" + encodeURIComponent(slug);
-}
-
-async function launchTemplate(tpl) {
-  const r = await fetch("/api/games/projects", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({template: tpl, name: tpl})
-  });
-  const d = await r.json();
-  await initGameLab();
-  document.getElementById("gameProjSelect").value = d.project.slug;
-  loadGameViewport(d.project.slug);
-}
-
-async function createNewGamePrompt() {
-  const name = prompt("New Game Project Name:", "My 3D Game");
-  if (!name) return;
-  await launchTemplate("3D Cyber Parkour");
-}
-
-// ── Local AI Models ────────────────────────────────────────────────────────
-async function refreshAiModels() {
-  const r = await fetch("/api/ai/models");
-  const d = await r.json();
-  const sel = document.getElementById("aiModelSelect");
-  const pill = document.getElementById("aiStatusPill");
-  if (d.ollama_online && d.models.length) {
-    sel.innerHTML = d.models.map(m => `<option value="${m.name}">${m.name} (${m.size_gb} GB)</option>`).join("");
-    pill.textContent = "Ollama Online (GPU)";
-    pill.className = "pill pill-green";
-  } else {
-    sel.innerHTML = "<option value=''>No local Ollama models detected</option>";
-    pill.textContent = d.ollama_online ? "No Models Pulled" : "Ollama Offline";
-    pill.className = "pill pill-coral";
-  }
-}
-
-async function sendAiPrompt() {
-  const model = document.getElementById("aiModelSelect").value;
-  const inp = document.getElementById("aiPromptInput");
-  const prompt = inp.value.trim();
-  if (!prompt) return;
-  const box = document.getElementById("aiChatBox");
-  box.innerHTML += `<div class="msg user">${prompt.replace(/</g, "&lt;")}</div>`;
-  inp.value = "";
-  box.scrollTop = box.scrollHeight;
-  document.getElementById("aiSpeedBadge").textContent = "Generating...";
-  try {
-    const r = await fetch("/api/ai/chat", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({model: model, prompt: prompt, temperature: Number(document.getElementById("aiTemp").value)})
-    });
-    const d = await r.json();
-    const txt = d.reply || d.detail || "No response";
-    box.innerHTML += `<div class="msg ai">${String(txt).replace(/</g, "&lt;")}</div>`;
-    document.getElementById("aiSpeedBadge").textContent = `${d.elapsed_sec || 0}s · ${d.tok_per_sec || 0} tok/s`;
-  } catch (e) {
-    box.innerHTML += `<div class="msg ai">Error: ${e}</div>`;
-  }
-  box.scrollTop = box.scrollHeight;
-}
-document.getElementById("aiPromptInput").addEventListener("keydown", e => { if (e.key === "Enter") sendAiPrompt(); });
-
-// ── Heavy Computation ──────────────────────────────────────────────────────
-async function runCompute(workload, params) {
-  await fetch("/api/compute/run", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({workload: workload, params: params})
-  });
-  refreshComputeJobs();
-  setTimeout(refreshComputeJobs, 800);
-  setTimeout(refreshComputeJobs, 2200);
-}
-
-async function refreshComputeJobs() {
-  const r = await fetch("/api/compute/jobs");
-  const d = await r.json();
-  document.getElementById("computeJobsBody").innerHTML = (d.jobs || []).slice(0, 15).map(j => {
-    const res = j.result || {};
-    return `<tr>
-      <td><code>${j.job_id}</code></td>
-      <td><b>${j.workload}</b></td>
-      <td><span class="pill ${j.status === 'DONE' ? 'pill-green' : (j.status === 'FAILED' ? 'pill-coral' : 'pill-cobalt')}">${j.status}</span></td>
-      <td>${res.backend || '--'}</td>
-      <td><b>${res.throughput_label || j.error || '--'}</b></td>
-      <td>${res.elapsed_sec ? res.elapsed_sec + 's' : '--'}</td>
-    </tr>`;
-  }).join("");
-}
-
-// ── File & Project Manager ─────────────────────────────────────────────────
-async function browseFiles(path) {
-  const url = path ? `/api/files/list?path=${encodeURIComponent(path)}` : "/api/files/list";
-  const r = await fetch(url);
-  const d = await r.json();
-  currentDir = d.current_path; parentDir = d.parent_path;
-  document.getElementById("curPathLbl").textContent = currentDir;
-  document.getElementById("fileShortcuts").innerHTML = Object.entries(d.shortcuts || {}).map(([k, p]) =>
-    `<button class="btn" onclick="browseFiles('${p.replace(/\\/g, "\\\\")}')">${k}</button>`
-  ).join("");
-  document.getElementById("fileList").innerHTML = (d.entries || []).map(e => {
-    const safeP = e.path.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    return `<div class="file-row" onclick="${e.is_dir ? `browseFiles('${safeP}')` : `readFile('${safeP}')`}">
-      <span>${e.is_dir ? "📁" : "📄"} <b>${e.name}</b></span>
-      <span style="color:#64748b;font-size:11px;">${e.is_dir ? "Folder" : e.size_kb + " KB"}</span>
-    </div>`;
-  }).join("");
-}
-function browseUp() { if (parentDir) browseFiles(parentDir); }
-async function readFile(p) {
-  const r = await fetch(`/api/files/read?path=${encodeURIComponent(p)}`);
-  const d = await r.json();
-  if (d.content !== undefined) {
-    openedFilePath = d.path;
-    document.getElementById("editorFileTitle").textContent = d.name;
-    document.getElementById("fileEditorArea").value = d.content;
-  }
-}
-async function saveCurrentFile() {
-  if (!openedFilePath) return;
-  await fetch("/api/files/write", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({path: openedFilePath, content: document.getElementById("fileEditorArea").value})
-  });
-  alert("Saved " + openedFilePath);
-}
-async function openInOs(mode) {
-  await fetch("/api/files/open_os", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({path: openedFilePath || currentDir, mode: mode})
-  });
-}
-
-// ── Offline Mode & Web Sync ────────────────────────────────────────────────
-async function refreshSyncState() {
-  const r = await fetch("/api/sync/state");
-  const d = await r.json();
-  currentOffline = d.offline_mode;
-  document.getElementById("syncOfflineBadge").textContent = d.offline_mode ? "ENABLED (100% LOCAL)" : "DISABLED";
-  document.getElementById("syncWebBadge").textContent = d.web_dashboard_running ? `Running on :${d.web_dashboard_port}` : "Stopped";
-  document.getElementById("lastSyncLbl").textContent = "Last OLAP Sync: " + (d.last_sync_at || "Never");
-  const wh = d.olap_summary || {};
-  document.getElementById("olapCards").innerHTML = Object.entries(wh).map(([k, v]) =>
-    `<div class="card"><div class="kpi-lbl">${k}</div><div class="kpi-val">${v}</div></div>`
-  ).join("");
-}
-async function toggleOfflineMode() {
-  await fetch("/api/sync/offline", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({offline_mode: !currentOffline})
-  });
-  refreshSyncState(); pollTelemetry();
-}
-async function webDashAction(action) {
-  await fetch("/api/sync/web_dashboard", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({action: action})
-  });
-  refreshSyncState(); pollTelemetry();
-}
-</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

@@ -37,14 +37,17 @@ from core.game_lab_engine import (
 from core.game_lab_runtime import build_engine_html, export_playable_html
 from core.game_lab_templates import TEMPLATE_CATALOG, build_template_project
 from core.olap_warehouse import get_warehouse_summary, log_feature_access, run_etl
+from desktop.routers_modules import router as modules_router
 
 
 WORKSPACE_ROOT = Path(os.getcwd()).resolve()
 UI_HTML_PATH = WORKSPACE_ROOT / "desktop" / "ui" / "index.html"
+UI_JS_PATH = WORKSPACE_ROOT / "desktop" / "ui" / "app.js"
 STATE_FILE = WORKSPACE_ROOT / "data" / "desktop_state.json"
 OLLAMA_BASE = "http://127.0.0.1:11434"
 
 app = FastAPI(title="CK Labs Desktop Engine", version="2.0.0")
+app.include_router(modules_router)
 _WEB_DASHBOARD_PROC: Optional[subprocess.Popen] = None
 
 
@@ -88,6 +91,13 @@ def index_page() -> HTMLResponse:
     if not UI_HTML_PATH.exists():
         return HTMLResponse("<h1>CK Labs Desktop UI missing: desktop/ui/index.html</h1>", status_code=404)
     return HTMLResponse(UI_HTML_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/static/app.js")
+def static_app_js() -> Response:
+    if not UI_JS_PATH.exists():
+        return Response("console.warn('app.js missing');", media_type="application/javascript", status_code=404)
+    return Response(UI_JS_PATH.read_text(encoding="utf-8"), media_type="application/javascript")
 
 
 # ── Telemetry & Hardware ────────────────────────────────────────────────────

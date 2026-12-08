@@ -91,6 +91,7 @@ class TestChanduCore(unittest.TestCase):
             "pages/ops_hub.py",
             "pages/turing_lab.py",
             "pages/video_studio.py",
+            "desktop/routers_modules.py",
             "desktop/server.py",
             "desktop_app.py",
         ]
@@ -598,6 +599,68 @@ class TestChanduCore(unittest.TestCase):
         html = index_page().body.decode("utf-8")
         for section in ("Game Lab Editor", "Local AI Models", "Heavy Computation", "File &amp; Project Manager", "Offline &amp; Web Sync"):
             self.assertIn(section, html)
+
+    def test_desktop_full_native_modules_api(self):
+        from desktop.routers_modules import (
+            api_automata_cfg,
+            api_automata_pda,
+            api_automata_presets,
+            api_automata_regex,
+            api_dashboard_csi,
+            api_experiments_list,
+            api_git_status,
+            api_knowledge_stats,
+            api_olap_cube,
+            api_olap_sql,
+            api_ops_status,
+            api_rl_snake_demo,
+            api_tools_python,
+            api_turing_presets,
+            api_turing_run,
+            api_video_list,
+            get_ops_hub,
+        )
+        from desktop.server import index_page, static_app_js
+
+        html = index_page().body.decode("utf-8")
+        js = static_app_js().body.decode("utf-8")
+        for mod in ("Turing Machine Lab", "Automata Workbench", "OLAP 3D Warehouse", "AI Operations Hub", "Video Studio", "NN Visualiser", "Physics Sim Lab", "GitHub"):
+            self.assertIn(mod, html)
+        self.assertIn("drawOlap3DCube", js)
+        self.assertIn("drawNeuralNet", js)
+
+        self.assertGreaterEqual(len(api_turing_presets()["presets"]), 4)
+        tm_res = api_turing_run({"preset": "DTM: Binary Increment (x + 1)", "input_str": "1011"})
+        self.assertEqual(tm_res["status"], "ACCEPT")
+        self.assertEqual(tm_res["output"], "1100")
+
+        ap = api_automata_presets()
+        self.assertGreaterEqual(len(ap["pda_presets"]), 2)
+        self.assertTrue(api_automata_regex({"regex": "(a|b)*abb", "test_str": "aabb"})["accepted"])
+        self.assertTrue(api_automata_pda({"preset": ap["pda_presets"][0], "test_str": "aabb"})["accepted"])
+        self.assertTrue(api_automata_cfg({})["parsed"])
+
+        olap = api_olap_cube()
+        self.assertIn("summary", olap)
+        sql_res = api_olap_sql({"sql": "SELECT COUNT(*) AS cnt FROM fact_feature_access"})
+        self.assertEqual(sql_res["columns"], ["cnt"])
+
+        self.assertIn("scores", api_dashboard_csi())
+        self.assertIn("experiments", api_experiments_list())
+        self.assertIn("tasks", api_ops_status())
+        self.assertIn("local_chunks", api_knowledge_stats())
+        self.assertIn("videos", api_video_list())
+        self.assertIn("branch", api_git_status())
+
+        py_out = api_tools_python({"code": "print('ck-ok')"})
+        self.assertTrue(py_out["success"])
+        self.assertIn("ck-ok", py_out["stdout"])
+
+        rl_res = api_rl_snake_demo()
+        self.assertGreater(len(rl_res["frames"]), 1)
+
+        hub = get_ops_hub()
+        hub._pool.shutdown(wait=True)
 
 
 if __name__ == "__main__":
