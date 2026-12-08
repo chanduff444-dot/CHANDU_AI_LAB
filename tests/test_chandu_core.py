@@ -26,6 +26,26 @@ from core.automata_engine import (
 )
 from core.olap_warehouse import OLAPCube, log_feature_access, run_etl
 from core.ops_hub import AIOperationsHub, get_system_telemetry
+from core.game_lab_engine import (
+    COMPONENT_DEFAULTS,
+    UndoRedoStack,
+    add_component,
+    apply_behavior_preset,
+    create_prefab,
+    delete_project,
+    detect_missing_assets,
+    duplicate_project,
+    get_active_scene,
+    import_asset,
+    instantiate_prefab,
+    load_project,
+    rename_project,
+    save_project,
+    update_prefab_and_sync_instances,
+    validate_events,
+)
+from core.game_lab_runtime import build_engine_html, export_playable_html
+from core.game_lab_templates import TEMPLATE_CATALOG, build_template_project
 from core.pdf_report import build_experiments_pdf
 from core.storytelling_stage import build_storytelling_html
 from core.turing_engine import TuringMachine, run_deterministic, run_nondeterministic
@@ -44,6 +64,9 @@ class TestChanduCore(unittest.TestCase):
             "style.py",
             "neocortex_page.py",
             "core/automata_engine.py",
+            "core/game_lab_engine.py",
+            "core/game_lab_runtime.py",
+            "core/game_lab_templates.py",
             "core/olap_warehouse.py",
             "core/ops_hub.py",
             "core/pdf_report.py",
@@ -59,6 +82,7 @@ class TestChanduCore(unittest.TestCase):
             "pages/brain.py",
             "pages/builder.py",
             "pages/experiments.py",
+            "pages/game_lab_engine.py",
             "pages/home.py",
             "pages/olap_warehouse.py",
             "pages/ops_hub.py",
@@ -447,6 +471,72 @@ class TestChanduCore(unittest.TestCase):
         self.assertIn("144", html)
         self.assertIn("14.5", html)
         self.assertNotIn("__LIVE_STATS_JSON__", html)
+
+    def test_game_lab_engine_core_prefabs_events_assets_and_export(self):
+        self.assertEqual(len(COMPONENT_DEFAULTS), 22)
+        for tname in TEMPLATE_CATALOG:
+            proj = build_template_project(tname, f"Test {tname}")
+            self.assertGreaterEqual(len(proj["scenes"]), 1)
+            sc = get_active_scene(proj)
+            self.assertTrue(any(o["tag"] == "Player" for o in sc["objects"]))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            proj = build_template_project("Skyline Platformer", "Skyline Unit Test")
+            save_project(proj, root_dir=root)
+            save_project(proj, root_dir=root, autosave=True)
+            loaded = load_project(proj["slug"], root_dir=root, prefer_autosave=True)
+            self.assertEqual(loaded["name"], "Skyline Unit Test")
+
+            dup = duplicate_project(proj["slug"], "Skyline Clone", root_dir=root)
+            self.assertEqual(dup["name"], "Skyline Clone")
+            ren = rename_project(dup["slug"], "Skyline Renamed", root_dir=root)
+            self.assertEqual(ren["name"], "Skyline Renamed")
+            self.assertTrue(delete_project(ren["slug"], root_dir=root))
+
+            # Components, Behavior Presets, Prefabs & Instance Sync
+            sc = get_active_scene(loaded)
+            player = next(o for o in sc["objects"] if o["tag"] == "Player")
+            add_component(player, "ParticleEffect")
+            self.assertIn("ParticleEffect", player["components"])
+            apply_behavior_preset(player, "Player: Platformer + Double Jump")
+            self.assertTrue(player["components"]["CharacterController"]["double_jump"])
+
+            coin = next(o for o in sc["objects"] if o["tag"] == "Collectible")
+            pf = create_prefab(loaded, coin, "Synced Coin")
+            inst = instantiate_prefab(loaded, sc, pf["id"], x=777.0, y=333.0)
+            synced_cnt = update_prefab_and_sync_instances(
+                loaded,
+                pf["id"],
+                {"Collectible": {"score_value": 50}, "SpriteRenderer": {"color": "#2563eb"}},
+            )
+            self.assertGreaterEqual(synced_cnt, 2)
+            self.assertEqual(inst["components"]["Collectible"]["score_value"], 50)
+            self.assertEqual(inst["components"]["Transform"]["x"], 777.0)
+            self.assertEqual(inst["components"]["Transform"]["y"], 333.0)
+
+            # Event validation
+            self.assertEqual(validate_events(sc), [])
+            bad_sc = {"events": [{"id": "bad1", "name": "BadRule", "when": {"trigger": "bad"}, "if_cond": {}, "do": []}]}
+            self.assertGreaterEqual(len(validate_events(bad_sc)), 2)
+
+            # Assets & Missing Asset check + UndoRedoStack
+            import_asset(loaded, "hero_sprite.png", b"\x89PNG\r\n\x1a\n" + b"0" * 32, root_dir=root)
+            self.assertEqual(detect_missing_assets(loaded, root_dir=root), [])
+            stack = UndoRedoStack()
+            stack.push(loaded)
+            loaded_copy = dict(loaded, name="Changed")
+            restored = stack.undo(loaded_copy)
+            self.assertEqual(restored["name"], "Skyline Unit Test")
+
+            # HTML5 Editor & Standalone Export
+            ed_html = build_engine_html(loaded, standalone=False)
+            ex_html = export_playable_html(loaded)
+            for out_html in (ed_html, ex_html):
+                self.assertIn("Skyline Unit Test", out_html)
+                self.assertNotIn("__PROJECT_JSON__", out_html)
+                self.assertNotIn("__STANDALONE_FLAG__", out_html)
+                self.assertIn("stepSimulation", out_html)
 
 
 if __name__ == "__main__":

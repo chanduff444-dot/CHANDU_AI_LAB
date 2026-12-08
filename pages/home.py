@@ -64,9 +64,10 @@ MODULE_GROUPS: List[Dict] = [
         "num": "04",
         "title": "Creative Media",
         "accent": "#2563eb",
-        "subtitle": "1 Module",
+        "subtitle": "2 Modules",
         "items": [
             ("Video Studio", "Video Studio", "5-Phase local NLE: transitions, Color LUTs, TTS, auto-ducking, Karaoke, Code/Chart clips, Screen Recorder, PiP, Projects & GIF", "5-Phase NLE"),
+            ("Game Lab Engine", "Game Lab Engine", "Visual 2D/2.5D scene editor, 22 components, physics, AI, When-If-Do events, WebAudio & standalone HTML5 export", "Game Engine"),
         ],
     },
     {
@@ -150,6 +151,13 @@ def _module_anim_badge(page_key: str) -> str:
         )
     elif page_key == "Game Lab":
         inner = '<div style="width:18px;height:18px;position:relative;border:1px solid #cbd5e1;border-radius:3px;"><span style="position:absolute;top:2px;left:2px;width:6px;height:6px;background:#2563eb;border-radius:1.5px;animation:ckBounceDot 2.2s steps(4) infinite;"></span></div>'
+    elif page_key == "Game Lab Engine":
+        inner = (
+            '<div style="width:20px;height:16px;position:relative;border:1.5px solid #0b1528;border-radius:3px;background:#f8f9fb;overflow:hidden;">'
+            '<span style="position:absolute;bottom:2px;left:3px;width:5px;height:5px;border-radius:1.5px;background:#2563eb;animation:ckFloatSlow 1.4s ease-in-out infinite;"></span>'
+            '<span style="position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:#fb8c6c;animation:ckPulseRing 1.6s infinite;"></span>'
+            '</div>'
+        )
     elif page_key == "Video Studio":
         inner = (
             '<div style="width:22px;height:14px;border:1.5px solid #0b1528;border-radius:3px;position:relative;overflow:hidden;">'
@@ -292,6 +300,8 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
 
     st.markdown('<hr style="margin:0.55rem 0 1.35rem 0; border-color:#e5e7eb;" />', unsafe_allow_html=True)
 
+    total_modules = sum(len(g["items"]) for g in MODULE_GROUPS)
+
     # ── 2-COLUMN EDITORIAL HERO (EXACT MOCKUP COMPOSITION) ──────────────────
     h_left, h_right = st.columns([1.18, 1.0], gap="large")
     with h_left:
@@ -305,7 +315,7 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
             'A Modular AI Studio for<br/>Building, <span style="color:#2563eb;">Learning</span> and <span style="color:#2563eb;">Research.</span>'
             '</div>'
             '<div style="font-size:0.98rem; color:#475569; line-height:1.6; max-width:520px; margin-bottom:1.4rem;">'
-            'An offline-first, local AI lab with 18 integrated modules for intelligence, data operations, '
+            f'An offline-first, local AI lab with {total_modules} integrated modules for intelligence, data operations, '
             'computing theory, simulation and creative media.'
             '</div></div>',
             unsafe_allow_html=True,
@@ -323,7 +333,7 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
     strip_html = (
         '<div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:0; margin:1.6rem 0 2.0rem 0; '
         'padding:1rem 0; border-top:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb; background:#ffffff; border-radius:14px;">'
-        '<div style="padding:0 14px; border-right:1px solid #e5e7eb;"><div style="font-weight:700; font-size:0.88rem; color:#0f172a;">18</div><div style="font-size:0.74rem; color:#64748b;">Integrated Modules</div></div>'
+        f'<div style="padding:0 14px; border-right:1px solid #e5e7eb;"><div style="font-weight:700; font-size:0.88rem; color:#0f172a;">{total_modules}</div><div style="font-size:0.74rem; color:#64748b;">Integrated Modules</div></div>'
         '<div style="padding:0 14px; border-right:1px solid #e5e7eb;"><div style="font-weight:700; font-size:0.88rem; color:#0f172a;">5</div><div style="font-size:0.74rem; color:#64748b;">Module Domains</div></div>'
         '<div style="padding:0 14px; border-right:1px solid #e5e7eb;"><div style="font-weight:700; font-size:0.88rem; color:#0f172a;">Offline-First</div><div style="font-size:0.74rem; color:#64748b;">Local &amp; Private</div></div>'
         '<div style="padding:0 14px; border-right:1px solid #e5e7eb;"><div style="font-weight:700; font-size:0.88rem; color:#0f172a;">Multi-Model</div><div style="font-size:0.74rem; color:#64748b;">Ollama Local LLMs</div></div>'
@@ -345,12 +355,12 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
             '<div style="padding-top:0.2rem;">'
             '<div style="display:inline-flex; align-items:center; gap:8px; font-family:\'JetBrains Mono\',monospace; '
             'font-size:0.68rem; font-weight:700; letter-spacing:1.2px; color:#64748b; margin-bottom:0.75rem;">'
-            '<span style="display:inline-block; width:18px; height:1.5px; background:#0f172a;"></span> MODULES (18)</div>'
+            f'<span style="display:inline-block; width:18px; height:1.5px; background:#0f172a;"></span> MODULES ({total_modules})</div>'
             '<div style="font-family:\'Space Grotesk\',sans-serif; font-size:2.05rem; font-weight:700; '
             'letter-spacing:-0.035em; line-height:1.1; color:#0f172a; margin-bottom:0.85rem;">'
             'Explore the <span style="color:#2563eb;">CK Labs</span> Module Suite.</div>'
             '<div style="font-size:0.86rem; color:#475569; line-height:1.6; margin-bottom:1.25rem;">'
-            '18 purpose-built modules, organized across intelligence, data operations, CS theory &amp; simulation, '
+            f'{total_modules} purpose-built modules, organized across intelligence, data operations, CS theory &amp; simulation, '
             'creative media and system tools.'
             '</div></div>',
             unsafe_allow_html=True,
@@ -405,19 +415,20 @@ def show_home_page(navigate_to: Callable[[str], None], stat_card) -> None:
                 '</div>',
                 unsafe_allow_html=True,
             )
-            p_key, disp_name, desc, _ = g4["items"][0]
-            st.markdown(
-                '<div class="awsmd-white-card" style="padding:0.95rem 1.05rem; margin-bottom:0.4rem; animation-delay:0.25s;">'
-                '<div style="display:flex; align-items:flex-start; gap:11px;">'
-                f'{_module_anim_badge(p_key)}'
-                '<div style="flex:1; min-width:0;">'
-                f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; font-size:0.92rem; color:#0f172a;">{disp_name}</span><span class="mod-arrow">→</span></div>'
-                f'<div style="font-size:0.76rem; color:#64748b; line-height:1.45; margin-top:3px;">{desc}</div>'
-                '</div></div></div>',
-                unsafe_allow_html=True,
-            )
-            if st.button(f"Open {disp_name} →", key=f"home_open_{p_key}", use_container_width=True):
-                navigate_to(p_key)
+            for ci, (p_key, disp_name, desc, _) in enumerate(g4["items"]):
+                delay = round(0.25 + ci * 0.06, 2)
+                st.markdown(
+                    f'<div class="awsmd-white-card" style="padding:0.95rem 1.05rem; margin-bottom:0.4rem; animation-delay:{delay}s;">'
+                    '<div style="display:flex; align-items:flex-start; gap:11px;">'
+                    f'{_module_anim_badge(p_key)}'
+                    '<div style="flex:1; min-width:0;">'
+                    f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; font-size:0.92rem; color:#0f172a;">{disp_name}</span><span class="mod-arrow">→</span></div>'
+                    f'<div style="font-size:0.76rem; color:#64748b; line-height:1.45; margin-top:3px;">{desc}</div>'
+                    '</div></div></div>',
+                    unsafe_allow_html=True,
+                )
+                if st.button(f"Open {disp_name} →", key=f"home_open_{p_key}", use_container_width=True):
+                    navigate_to(p_key)
 
         with bot_r:
             g5 = MODULE_GROUPS[4]

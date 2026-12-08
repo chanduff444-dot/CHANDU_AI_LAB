@@ -16,6 +16,7 @@ from pages.brain import show_brain_page
 from pages.builder import show_builder_page
 from pages.dashboard import show_dashboard_page
 from pages.experiments import show_experiments_page
+from pages.game_lab_engine import show_game_lab_engine_page
 from pages.home import MODULE_GROUPS, show_home_page
 from pages.knowledge import show_knowledge_page
 from pages.olap_warehouse import show_olap_warehouse_page
@@ -242,6 +243,8 @@ elif page_name == "Physics":
     show_physics_page(page_header, MODEL_MAP)
 elif page_name == "Game Lab":
     show_game_lab_page(page_header)
+elif page_name == "Game Lab Engine":
+    show_game_lab_engine_page(page_header, stat_card)
 elif page_name == "Neural Network Visualiser":
     show_nn_visualiser_page(page_header)
 elif page_name == "System Dashboard":
